@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Roadmap, Task } from './roadmap.model.ts';
+import { renderIcon } from './view.icons.view.ts';
 import { readView, type ViewTask } from './view.service.ts';
 import { renderBoard, renderNow, renderPanel, renderTable, renderTip } from './view.task.view.ts';
 
@@ -78,7 +79,7 @@ describe('renderBoard', () => {
   it('puts each task in the column of its state, the free ones in the order next hands them out', () => {
     const board = renderBoard(view);
 
-    expect(board).toContain('⑂ get-3/x');
+    expect(board).toContain(`<span class="br">${renderIcon('branch', 12)} get-3/x</span>`);
     expect(board.indexOf('data-task="GET.2"')).toBeLessThan(board.indexOf('data-task="GET.3"'));
   });
 
