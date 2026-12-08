@@ -21,13 +21,19 @@ function readIds(text: string): string[] {
   }
 }
 
+/** The ids on the lines of `text` that give a task its id: what a block's history holds, which is no file to parse. */
+function readLineIds(text: string): string[] {
+  return [...text.matchAll(/^\s*(?:-\s+)?id:\s*['"]?([^\s'"]+)/gm)].flatMap((match) => match[1] ?? []);
+}
+
 /**
- * The next free id in block `code`: one past the highest number here or on any local branch, so two sessions adding on
- * their own branches never give out the same one.
+ * The next free id in block `code`: one past the highest number here, on any branch, or ever written to the block, as
+ * `taken` holds them: the block's file elsewhere, or lines its history added. Two sessions adding on their own branches
+ * never give out the same one, and the id of a task since deleted does not come back.
  */
-export function readNextId(roadmap: Roadmap, code: string, onBranches: string[]): string {
+export function readNextId(roadmap: Roadmap, code: string, taken: string[]): string {
   const here = roadmap.blocks.filter((block) => block.code === code).flatMap((block) => block.tasks.map((t) => t.id));
-  const elsewhere = onBranches.flatMap(readIds);
+  const elsewhere = taken.flatMap((text) => [...readIds(text), ...readLineIds(text)]);
   const numbers = [...here, ...elsewhere].flatMap((id) => {
     const number = readNumber(id, code);
     return number === null ? [] : [number];

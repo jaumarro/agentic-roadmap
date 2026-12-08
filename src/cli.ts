@@ -26,6 +26,7 @@ import {
   readKnownCommits,
   readBase,
   readLastWorkCommit,
+  readAddedLines,
   readCommonDir,
   readInWorktrees,
   readOnBranches,
@@ -112,6 +113,11 @@ function readElsewhere(root: string, code: string, branches: string[]): string[]
   return [...readOnBranches(root, `./${path}`, branches), ...readInWorktrees(root, path)];
 }
 
+/** What holds the ids block `code` has given out: its file elsewhere, and the lines its history ever added. */
+function readTaken(root: string, code: string, branches: string[]): string[] {
+  return [...readElsewhere(root, code, branches), readAddedLines(root, `${ROADMAP_DIR}/${code}.yaml`)];
+}
+
 /** Adds a plan's table of tasks in one go; `-` reads the plan from stdin. */
 function addFrom(root: string, from: string, out: Io['out']): void {
   let text: string;
@@ -123,7 +129,7 @@ function addFrom(root: string, from: string, out: Io['out']): void {
   const rows = readPlanTable(text);
   const roadmap = readSoundRoadmap(root);
   const branches = listAllBranches(root);
-  const added = addRows(root, roadmap, rows, (code) => readElsewhere(root, code, branches));
+  const added = addRows(root, roadmap, rows, (code) => readTaken(root, code, branches));
   const after = readRoadmap(root);
   syncAfterChange(root, after, `Added ${added.length} tasks.`);
   out(`Added ${added.length} tasks:\n${added.map((each) => `  ${each.id} · ${each.title}\n`).join('')}`);
@@ -149,7 +155,7 @@ function add(root: string, command: Command, out: Io['out']): void {
   if (command.ref?.trim() === '') throw new RoadmapError('--ref needs text: a link, or a section of a document.');
   const ref = command.ref === undefined ? {} : { ref: command.ref.trim() };
   const roadmap = readSoundRoadmap(root);
-  const id = readNextId(roadmap, code, readElsewhere(root, code, listAllBranches(root)));
+  const id = readNextId(roadmap, code, readTaken(root, code, listAllBranches(root)));
   const task = { title: title.trim(), requires: required, doneWhen: command.doneWhen.trim(), lines, ...ref };
   addTask(root, roadmap, code, id, task);
   const added = readRoadmap(root);
@@ -201,7 +207,7 @@ function split(root: string, command: Command, out: Io['out']): void {
   // The block comes from the plan, not from the id as typed, which names the files read for the next free id.
   const code = roadmap.blocks.find((block) => block.tasks.some((task) => task.id === id))?.code;
   if (code === undefined) throw new RoadmapError(`No task ${id} in this roadmap.`);
-  const secondId = readNextId(roadmap, code, readElsewhere(root, code, listAllBranches(root)));
+  const secondId = readNextId(roadmap, code, readTaken(root, code, listAllBranches(root)));
   const done = splitTask(root, roadmap, id, secondId, part, keep);
   const after = readRoadmap(root);
   syncAfterChange(root, after, `Split ${id} into ${id} and ${secondId}.`);

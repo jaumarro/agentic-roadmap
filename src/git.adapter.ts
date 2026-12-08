@@ -110,6 +110,25 @@ export function readOnBranches(root: string, path: string, branches: string[]): 
   return contents;
 }
 
+/**
+ * Every line `path`, from `root`, gained in a commit any branch can reach: what the file once held, deleted since or
+ * not. Empty outside a repo, and short of what a shallow clone does not have.
+ */
+export function readAddedLines(root: string, path: string): string {
+  try {
+    const log = execFileSync('git', ['log', '--all', '--format=', '--unified=0', '-p', '--', path], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const added = log.split('\n').filter((line) => line.startsWith('+') && !line.startsWith('+++'));
+    return added.map((line) => line.slice(1)).join('\n');
+  } catch {
+    return '';
+  }
+}
+
 /** The folder every worktree of `root`'s repo shares; null outside a repo. */
 export function readCommonDir(root: string): string | null {
   return readGitPath(root, ['--git-common-dir']);
