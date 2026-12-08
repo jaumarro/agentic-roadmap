@@ -8,7 +8,8 @@ const PAGE = `<a data-nav="plan"></a><a data-nav="board"></a><input id="filter">
 <p data-filter-text="log logging">LOG</p><p data-filter-text="api">API</p>
 <section class="page" data-route="plan">
   <button class="tab" data-scope="plan" data-tab="tree"></button><button class="tab" data-scope="plan" data-tab="tasks"></button>
-  <span class="tools"><span class="seg"><button data-g="tasks"></button><button data-g="blocks"></button></span></span>
+  <span class="tools"><span class="seg"><button data-lines="free"></button><button data-lines="square"></button></span>
+  <span class="seg"><button data-g="tasks"></button><button data-g="blocks"></button></span></span>
   <div class="tabpane" data-pane="tree">
     <div class="gview" data-g="tasks"><i class="node" data-task="LOG.1"></i><i class="pile" data-href="#/board"></i></div>
     <div class="gview" data-g="blocks"></div>
@@ -161,6 +162,21 @@ describe('VIEW_SCRIPT', () => {
     expect(readIds(window, 'tbody tr:not([hidden])')).toEqual([]);
     click(window, '[data-filter-critical]');
     expect(readIds(window, 'tbody tr:not([hidden])')).toEqual(['r10']);
+  });
+
+  it('draws the lines curved until the reader picks square, and remembers that', () => {
+    const window = open();
+    const root = window.document.documentElement;
+    expect(root.dataset['lines']).toBe('free');
+    expect(window.document.querySelector('button[data-lines="free"]')?.classList.contains('on')).toBe(true);
+
+    click(window, '[data-lines="square"]');
+
+    expect(root.dataset['lines']).toBe('square');
+    expect(window.document.querySelector('button[data-lines="square"]')?.classList.contains('on')).toBe(true);
+    expect(window.document.querySelector('button[data-lines="free"]')?.classList.contains('on')).toBe(false);
+    expect(window.localStorage.getItem('roadmap.lines')).toBe('square');
+    expect(window.document.querySelector('.gview.on')?.getAttribute('data-g')).toBe('tasks');
   });
 
   it('remembers the graph chosen, tasks or blocks', () => {

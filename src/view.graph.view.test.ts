@@ -20,6 +20,12 @@ const PLAN: Roadmap = {
 
 const view = readView(PLAN, []);
 
+/** Where a path starts and where it ends, whatever it does between. */
+function readEnds(path: string): string[] {
+  const numbers = path.split(/[MLQC ]+/).filter((each) => each !== '');
+  return [...numbers.slice(0, 2), ...numbers.slice(-2)];
+}
+
 describe('renderTaskGraph', () => {
   it('draws a dot per pending task, arrows between them, and an arrow from the done pile', () => {
     const pending = view.tasks.filter((each) => each.state !== 'done' && each.block === 'GET');
@@ -58,6 +64,22 @@ describe('renderTaskGraph', () => {
     const svg = renderTaskGraph(view, lanes, { prefix: '"><b>' });
 
     expect(svg).not.toContain('<b>');
+  });
+
+  it('draws each line twice between the same two ends, as one curve and at right angles', () => {
+    const pending = view.tasks.filter((each) => each.state !== 'done');
+    const lanes = [
+      { key: 'GET', label: 'Get', tasks: pending.filter((each) => each.block === 'GET'), done: 0 },
+      { key: 'SID', label: 'Side', tasks: pending.filter((each) => each.block === 'SID'), done: 0 },
+    ];
+    const svg = renderTaskGraph(view, lanes, { prefix: 'p' });
+    const readPath = (group: string): string =>
+      new RegExp(`<g class="edges ${group}">.*?data-from="SID.1" data-to="GET.3" d="([^"]*)"`, 's').exec(svg)?.[1] ??
+      '';
+
+    expect(readPath('is-free')).toMatch(/^M[\d. ]+C[\d. ]+$/);
+    expect(readPath('is-square')).toMatch(/^M[\d. ]+(L[\d. ]+Q[\d. ]+)+L[\d. ]+$/);
+    expect(readEnds(readPath('is-square'))).toEqual(readEnds(readPath('is-free')));
   });
 
   it('spread by step, draws the done tasks as dots too, each a column right of what it requires', () => {
