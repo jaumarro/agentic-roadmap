@@ -42,6 +42,15 @@ Next: LOG.1 · Sign in with email
   Start it on a branch named log-1/…
 ```
 
+`roadmap view` shows the same plan in a browser, and follows it as tasks start and close:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jaumarro/agentic-roadmap/main/docs/assets/viewer-dark.png">
+    <img src="https://raw.githubusercontent.com/jaumarro/agentic-roadmap/main/docs/assets/viewer-light.png" alt="The viewer: a plan's tasks as dots in waves, a lane per block, with one task hovered and its requirements lit" width="860">
+  </picture>
+</p>
+
 ## Get started
 
 Requires Node 20 or later. In an existing Git repo, install it as a dev dependency:
