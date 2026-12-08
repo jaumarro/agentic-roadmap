@@ -7,7 +7,8 @@ version may break the YAML, a command or its `--json` output, and a patch never 
 
 - `view [--port N] [--open] [--html]` serves the plan as a page on this machine: each block's tasks as dots in waves
   with the critical path lit, the blocks as cards, a board and a sortable table, and a panel per task with the command
-  that moves it on. Open pages follow the plan and the branches as they change. `--html` prints one static page.
+  that moves it on. The graph piles the done tasks, or under All draws every task as a dot. Open pages follow the plan
+  and the branches as they change. `--html` prints one static page.
 
 ## 0.7.1
 

@@ -129,7 +129,8 @@ read structured results. See the [CLI reference](docs/cli.md).
 critical path and potential parallelism, and suggests where to split tasks or remove unnecessary dependencies.
 
 `view` serves the plan on this machine as a page: each block's tasks as dots in waves, the critical path, a board and a
-sortable table, with the command that moves each task on. It follows the plan and the branches as they change.
+sortable table, with the command that moves each task on. The graph shows the tasks left, or every task with the done
+ones too. It follows the plan and the branches as they change.
 
 ## Working in parallel
 
