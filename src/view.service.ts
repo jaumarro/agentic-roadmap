@@ -4,6 +4,7 @@ import { namesTask } from './next.service.ts';
 import { listRows, type Row } from './query.service.ts';
 import type { Chapter, Roadmap, Task } from './roadmap.model.ts';
 import type { TaskState } from './state.service.ts';
+import { readViewHealth, type ViewHealth } from './view.health.service.ts';
 
 /** A task as the viewer shows it: its row, what it says, and where it sits among the others. */
 export type ViewTask = Row & {
@@ -52,6 +53,7 @@ export type View = {
   counts: Record<TaskState, number>;
   /** The tasks free to take, in the order next hands them out. */
   free: string[];
+  health: ViewHealth;
 };
 
 function countStates(rows: Row[]): Record<TaskState, number> {
@@ -168,5 +170,6 @@ export function readView(roadmap: Roadmap, branches: string[]): View {
     focus,
     counts: countStates(rows),
     free,
+    health: readViewHealth(roadmap),
   };
 }
