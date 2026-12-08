@@ -108,8 +108,10 @@ function readDepths(tasks: Task[]): Map<string, number> {
   return depths;
 }
 
-/** Everything the viewer draws, read from the plan and the repo's branches. */
-export function readView(roadmap: Roadmap, branches: string[]): View {
+/**
+ * Everything the viewer draws, read from the plan, the repo's branches and the lines each closing commit added, by sha.
+ */
+export function readView(roadmap: Roadmap, branches: string[], added: Map<string, number> = new Map()): View {
   const rows = listRows(roadmap, branches, {});
   const rowOf = new Map(rows.map((row) => [row.id, row]));
   const focus = roadmap.focus ?? [];
@@ -173,6 +175,6 @@ export function readView(roadmap: Roadmap, branches: string[]): View {
     focus,
     counts: countStates(rows),
     free,
-    health: readViewHealth(roadmap),
+    health: readViewHealth(roadmap, added),
   };
 }

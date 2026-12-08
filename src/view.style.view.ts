@@ -250,6 +250,7 @@ td.m{font:500 12px var(--mono);color:var(--muted)}
 .fig b{font:600 20px var(--sans)}.fig span{font-size:12.5px;color:var(--muted)}
 .path{display:flex;flex-wrap:wrap;gap:6px}
 .calm{color:var(--muted);font-size:13.5px;margin:0}
+.said{font-size:13.5px;margin:0}
 .sec{display:grid;gap:6px}
 .sec>b{font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .dw{background:var(--hover);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}

@@ -233,6 +233,11 @@ function drop(root: string, command: Command, out: Io['out']): void {
   out(renderDelta(compareHealth('before', measureHealth(roadmap), measureHealth(after))));
 }
 
+/** The commits the plan's tasks were closed with, which its estimates are told by. */
+function listClosing(roadmap: Roadmap): string[] {
+  return roadmap.blocks.flatMap((block) => block.tasks.flatMap((task) => task.commit ?? []));
+}
+
 /** The plan's health; with `--strict`, a plan with any problem fails, for a check to gate on. */
 function health(root: string, command: Command, out: Io['out']): number {
   if (command.sessions !== undefined && command.against !== undefined) {
@@ -250,8 +255,7 @@ function health(root: string, command: Command, out: Io['out']): number {
     out(command.json ? `${JSON.stringify(comparison, null, 2)}\n` : renderComparison(comparison));
     return command.strict && comparison.worse.length > 0 ? 1 : 0;
   }
-  const closing = roadmap.blocks.flatMap((block) => block.tasks.flatMap((task) => task.commit ?? []));
-  const estimates = measureEstimates(roadmap, readAddedByCommit(root, closing));
+  const estimates = measureEstimates(roadmap, readAddedByCommit(root, listClosing(roadmap)));
   const sessions = count === undefined ? undefined : simulateSessions(roadmap, count);
   const data = { ...measured, estimates, ...(sessions === undefined ? {} : { sessions }) };
   out(command.json ? `${JSON.stringify(data, null, 2)}\n` : renderHealth(measured, sessions, estimates));
@@ -313,7 +317,18 @@ function describePorts(ports: number[]): string {
 /** The plan in the browser: printed once with --html, else served on this machine and followed as it changes. */
 function view(root: string, command: Command, io: Io): void {
   const name = basename(root);
-  const read = () => readView(readSoundRoadmap(root), listAllBranches(root));
+  // A commit's lines never change, so a served page asks git again only when the plan's closing commits do.
+  let known = { shas: '', added: new Map<string, number>() };
+  const readAdded = (roadmap: Roadmap): Map<string, number> => {
+    const closing = listClosing(roadmap);
+    const shas = closing.join(' ');
+    if (shas !== known.shas) known = { shas, added: readAddedByCommit(root, closing) };
+    return known.added;
+  };
+  const read = () => {
+    const roadmap = readSoundRoadmap(root);
+    return readView(roadmap, listAllBranches(root), readAdded(roadmap));
+  };
   if (command.html) {
     if (command.open || command.port !== undefined)
       throw new RoadmapError('view --html prints the page and serves nothing, so it takes neither --open nor --port.');

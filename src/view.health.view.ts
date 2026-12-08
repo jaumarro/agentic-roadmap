@@ -1,3 +1,5 @@
+import type { Estimates } from './health.estimates.service.ts';
+import { describeEstimates, readRatio } from './health.view.ts';
 import type { ViewHealth, ViewNotice } from './view.health.service.ts';
 import { renderIcon } from './view.icons.view.ts';
 import { escape } from './view.markup.view.ts';
@@ -44,11 +46,30 @@ function renderPath(tasks: string[]): string {
     .join('');
 }
 
-/** The Health page: the plan's shape in the figures `health` prints, then every notice, each leading to its subject. */
+const NO_ESTIMATES = 'Nothing to compare: no closed task has both a size in lines and a commit this repo holds.';
+
+/** How far the closed tasks fell from their estimates, as `health` says it, each block leading to its page. */
+function renderEstimates(estimates: Estimates): string {
+  const said = describeEstimates(estimates);
+  if (said === null) return `<div class="sec"><b>Estimates</b><p class="calm">${NO_ESTIMATES}</p></div>`;
+  const blocks = estimates.blocks
+    .map((each) => {
+      const code = escape(each.block);
+      return `<a class="lead" href="#/block/${code}"><code>${code}</code> ${readRatio(each.ratio)}</a>`;
+    })
+    .join('');
+  return `<div class="sec"><b>Estimates</b><p class="said">${escape(said)}</p><div class="path">${blocks}</div></div>`;
+}
+
+/**
+ * The Health page: the plan's shape in the figures `health` prints, how its estimates held, then every notice, each
+ * leading to its subject.
+ */
 export function renderHealthPage(health: ViewHealth): string {
   const head = `<div class="hd"><div><div class="eyebrow">Roadmap</div><h1>Health</h1></div></div>`;
+  const estimates = renderEstimates(health.estimates);
   if (health.tasksLeft === 0)
-    return `<section class="page" data-route="health">${head}<p class="calm">Everything is done: there is no plan left to measure.</p></section>`;
+    return `<section class="page" data-route="health">${head}<p class="calm">Everything is done: there is no plan left to measure.</p>${estimates}</section>`;
   const { criticalPath } = health;
   const figures = [
     renderFigure('Left', `${health.tasksLeft} tasks`, `~${health.workLeft} lines`),
@@ -63,5 +84,6 @@ export function renderHealthPage(health: ViewHealth): string {
   return `<section class="page" data-route="health">${head}
 <div class="figs">${figures.join('')}</div>
 <div class="sec"><b>Critical path</b><div class="path">${renderPath(criticalPath.tasks)}</div></div>
+${estimates}
 <div class="sec"><b>${countNotices(health.notices.length)}</b>${notices}</div></section>`;
 }

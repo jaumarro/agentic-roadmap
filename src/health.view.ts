@@ -75,15 +75,22 @@ function readSimulation(health: Health, simulation: Simulation | undefined): str
   return `  Sessions        ${describeSimulation(health, simulation)}\n`;
 }
 
-function readRatio(ratio: number | null): string {
+/** A ratio of lines added over lines estimated, as health writes it. */
+export function readRatio(ratio: number | null): string {
   return ratio === null ? 'nothing' : `${ratio.toFixed(1)}×`;
 }
 
+/** How far the closed tasks fell from their estimates over the plan, in health's words; null with no task to tell by. */
+export function describeEstimates(estimates: Estimates): string | null {
+  if (estimates.ratio === null) return null;
+  return `${countTasks(estimates.tasks)} closed added ${readRatio(estimates.ratio)} the lines estimated`;
+}
+
 function readEstimates(estimates: Estimates | undefined): string {
-  if (estimates === undefined || estimates.ratio === null) return '';
+  const said = estimates === undefined ? null : describeEstimates(estimates);
+  if (estimates === undefined || said === null) return '';
   const blocks = estimates.blocks.map((each) => `${each.block} ${readRatio(each.ratio)}`).join(' · ');
-  const closed = countTasks(estimates.tasks);
-  return `  Estimates       ${closed} closed added ${readRatio(estimates.ratio)} the lines estimated: ${blocks}\n`;
+  return `  Estimates       ${said}: ${blocks}\n`;
 }
 
 /**
