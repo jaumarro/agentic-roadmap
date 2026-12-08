@@ -53,6 +53,7 @@ describe('health', () => {
     expect(text).toContain('Plan health: 3 tasks left, ~120 lines');
     expect(text).toContain('Critical path   ~120 lines over 3 tasks: GET.1 → GET.2 → GET.3');
     expect(text).toContain('Parallelism     1.0');
+    expect(text).toContain('Width           1 task at most at once · 1 ready now');
     expect(text).toContain('1. The plan is a queue');
     // The share of requirements across blocks says nothing to act on: it stays in --json only.
     expect(text).not.toContain('Across blocks');

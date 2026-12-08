@@ -45,6 +45,13 @@ describe('add --from', () => {
     ]);
   });
 
+  it('counts one row as one task', () => {
+    const root = repo();
+    writeFileSync(join(root, 'plan.md'), plan('| parse | GET | Parse | | x | 40 |\n'));
+
+    expect(capture(['add', '--from', 'plan.md'], root).text).toMatch(/^Added 1 task:\n {2}GET\.3 · Parse\n/);
+  });
+
   it('writes nothing when one row breaks the plan, naming the rows by key', () => {
     const root = repo();
     const before = readFileSync(join(root, 'roadmap', 'GET.yaml'), 'utf8');
