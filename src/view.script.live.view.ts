@@ -44,6 +44,8 @@ function runLive(viewer: Viewer): void {
     if (side !== null && freshSide !== null) {
       const filter = viewer.byId('filter');
       if (filter !== null) freshSide.querySelector('#filter')?.replaceWith(filter);
+      const unfolded = side.querySelector('details.fold')?.hasAttribute('open') === true;
+      freshSide.querySelector('details.fold')?.toggleAttribute('open', unfolded);
       side.replaceWith(document.adoptNode(freshSide));
       filter?.dispatchEvent(new Event('input', { bubbles: true }));
     }
