@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, realpathSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readNextId } from './task.id.policy.ts';
 import { addTask } from './task.add.writer.ts';
@@ -50,6 +50,9 @@ import { ROADMAP_DIR, RoadmapError, type Roadmap } from './roadmap.model.ts';
 import { findRoot, initRoadmap, readRoadmap } from './roadmap.repository.ts';
 import { readStagedRoadmap, readRoadmapAt } from './roadmap.git.repository.ts';
 import { describeTask, explainWait, readStates, type TaskState } from './state.service.ts';
+import { renderPage } from './view.page.view.ts';
+import { openBrowser, serveOnFirstFree } from './view.server.adapter.ts';
+import { readView } from './view.service.ts';
 import {
   describeNothingReady,
   renderFree,
@@ -268,6 +271,65 @@ function graph(root: string, command: Command, out: Io['out']): number {
   return 0;
 }
 
+// A port few other tools take by default.
+const VIEW_PORT = 4747;
+// How many ports from there view tries, so a second roadmap's viewer finds the next one free.
+const VIEW_PORTS_TRIED = 20;
+
+function readPort(given: string | undefined): number | undefined {
+  if (given === undefined) return undefined;
+  const port = Number(given);
+  if (!Number.isInteger(port) || port < 1 || port > 65535)
+    throw new RoadmapError('--port is a whole number from 1 to 65535.');
+  return port;
+}
+
+function describePorts(ports: number[]): string {
+  const [first] = ports;
+  const last = ports.at(-1);
+  return ports.length === 1 ? `Port ${first} is` : `Ports ${first} to ${last} are`;
+}
+
+/** The plan in the browser: printed once with --html, else served on this machine and followed as it changes. */
+function view(root: string, command: Command, io: Io): void {
+  const name = basename(root);
+  const read = () => readView(readSoundRoadmap(root), listAllBranches(root));
+  if (command.html) {
+    if (command.open || command.port !== undefined)
+      throw new RoadmapError('view --html prints the page and serves nothing, so it takes neither --open nor --port.');
+    io.out(renderPage(read(), { name, nonce: '', live: false }));
+    return;
+  }
+  const source = {
+    render: (nonce: string) => renderPage(read(), { name, nonce, live: true }),
+    read: () => JSON.stringify(read()),
+    report: (reason: string) => io.err(`${reason}\n`),
+  };
+  source.render('');
+  const given = readPort(command.port);
+  const ports = given === undefined ? Array.from({ length: VIEW_PORTS_TRIED }, (_, at) => VIEW_PORT + at) : [given];
+  const start = async (): Promise<string> => {
+    const server = await serveOnFirstFree(source, ports);
+    if (server === null) throw new RoadmapError(`${describePorts(ports)} taken; pass another with --port.`);
+    return server.url;
+  };
+  start().then(
+    (url) => {
+      io.out(
+        `Viewing ${name}'s roadmap at ${url}\nIt follows the plan and the branches as they change; Ctrl-C stops it.\n`,
+      );
+      if (command.open) openBrowser(url);
+    },
+    (error: unknown) => {
+      const refused = error instanceof Error && 'code' in error && error.code === 'EACCES';
+      const raw = error instanceof Error ? error.message : String(error);
+      const reason = refused ? `This user may not listen on port ${ports[0]}; pass another with --port.` : raw;
+      io.err(`${reason}\n`);
+      process.exitCode = 1;
+    },
+  );
+}
+
 function readTaskId(command: Command): string {
   const [id] = command.operands;
   if (id === undefined) throw new RoadmapError(`Say which task: ${command.name ?? ''} <ID>.`);
@@ -480,6 +542,9 @@ export function run(args: string[], io: Io): number {
         return 0;
       case 'graph':
         return graph(root(), command, io.out);
+      case 'view':
+        view(root(), command, io);
+        return 0;
       case 'install-hook':
         io.out(`Commits that touch the plan now run check --staged first; the hook is ${installHook(root())}.\n`);
         return 0;

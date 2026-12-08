@@ -25,6 +25,10 @@ Commands:
   graph [--mermaid|--json] [--all]
                              the tasks left and what each requires, as a Mermaid flowchart unless --json; --all
                              shows the done ones too
+  view [--port N] [--open] [--html]
+                             the plan in a browser, on this machine only: every block, the tasks as a graph in
+                             waves, a board and a table, following the plan and the branches as they change;
+                             --open opens it, --html prints the page once instead of serving it
   health [--json] [--strict] [--against BRANCH | --sessions N]
                              the plan's shape (critical path, parallelism, width) and its worst problems; with
                              --against, each figure against that branch's plan and what got worse; --strict fails
@@ -91,6 +95,9 @@ const OPTIONS = {
   mermaid: { type: 'boolean' },
   all: { type: 'boolean' },
   staged: { type: 'boolean' },
+  port: { type: 'string' },
+  open: { type: 'boolean' },
+  html: { type: 'boolean' },
   help: { type: 'boolean' },
   version: { type: 'boolean' },
 } as const;
@@ -107,6 +114,7 @@ const FLAGS: Record<string, string[]> = {
   why: ['json'],
   list: ['block', 'state', 'by', 'json'],
   graph: ['mermaid', 'json', 'all'],
+  view: ['port', 'open', 'html'],
   health: ['json', 'strict', 'against', 'sessions'],
   add: ['requires', 'done-when', 'lines', 'ref', 'from'],
   requires: ['add', 'drop'],
@@ -127,6 +135,7 @@ const ARITY: Record<string, number> = {
   show: 1,
   why: 1,
   graph: 0,
+  view: 0,
   list: 0,
   health: 0,
   add: 2,
@@ -165,6 +174,9 @@ export type Command = {
   mermaid: boolean;
   all: boolean;
   staged: boolean;
+  port: string | undefined;
+  open: boolean;
+  html: boolean;
   help: boolean;
   version: boolean;
 };
@@ -244,6 +256,9 @@ export function readCommand(args: string[], env: Record<string, string | undefin
     mermaid: values.mermaid === true,
     all: values.all === true,
     staged: values.staged === true,
+    port: values.port,
+    open: values.open === true,
+    html: values.html === true,
     help: values.help === true,
     version: values.version === true,
   };
