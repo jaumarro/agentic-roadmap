@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import type { Roadmap, Task } from './roadmap.model.ts';
+import { renderPage } from './view.page.view.ts';
+import { readView } from './view.service.ts';
+
+const HOSTILE = '</script><img src=x onerror=alert(1)>';
+
+function task(id: string, title: string, requires: string[] = []): Task {
+  return { id, title, requires, doneWhen: HOSTILE, lines: 10 };
+}
+
+const PLAN: Roadmap = {
+  blocks: [
+    { code: 'GET', name: HOSTILE, intro: HOSTILE, tasks: [task('GET.1', HOSTILE), task('GET.2', 'Two', ['GET.1'])] },
+    { code: 'SID', name: 'Side', tasks: [task('SID.1', 'Side one', ['GET.2'])] },
+  ],
+};
+
+const page = renderPage(readView(PLAN, []), { name: HOSTILE, nonce: 'n0nce', live: true });
+
+describe('renderPage', () => {
+  it('escapes every string the plan and the branches bring, wherever it lands', () => {
+    const plan: Roadmap = {
+      blocks: [{ ...PLAN.blocks[0], code: 'GET', name: HOSTILE, tasks: [{ ...task('GET.1', HOSTILE), ref: HOSTILE }] }],
+      chapters: [{ name: HOSTILE, blocks: ['GET'] }],
+      focus: [HOSTILE],
+    };
+    const hostile = renderPage(readView(plan, [`get-1/${HOSTILE}`]), { name: HOSTILE, nonce: 'n', live: true });
+
+    expect(page).not.toContain('<img src=x');
+    expect(hostile).not.toContain('<img src=x');
+    expect(hostile).toContain('1 · &lt;/script&gt;');
+    expect(hostile).toContain('focus · &lt;/script&gt;');
+  });
+
+  it('keeps the search index whole JSON that no title can close', () => {
+    const index = /<script type="application\/json" id="index">(.*?)<\/script>/.exec(page)?.[1] ?? '';
+
+    expect(index).not.toContain('<');
+    expect(JSON.parse(index)).toContainEqual({ kind: 'task', id: 'GET.1', title: HOSTILE, state: 'next' });
+  });
+
+  it('carries the nonce on its one script', () => {
+    expect(page).toContain('<script nonce="n0nce">');
+    expect(page.match(/<script nonce=/g)).toHaveLength(1);
+  });
+
+  it('has a page per block, and a panel and a tooltip per task', () => {
+    expect(page).toContain('data-route="block/GET"');
+    expect(page).toContain('data-route="block/SID"');
+    expect(page.match(/<template id="panel:/g)).toHaveLength(3);
+    expect(page.match(/<template id="tip:/g)).toHaveLength(3);
+  });
+
+  it('says it is live only when it follows the plan', () => {
+    const still = renderPage(readView(PLAN, []), { name: 'x', nonce: '', live: false });
+
+    expect(page).toContain('data-live="true"');
+    expect(page).toContain('<span class="live"');
+    expect(still).toContain('data-live="false"');
+    expect(still).not.toContain('<span class="live"');
+  });
+
+  describe('on a plan with chapters, a track and a finished block', () => {
+    const done = (id: string): Task => ({ ...task(id, id), doneWhen: 'x', commit: 'abc1234' });
+    const plan: Roadmap = {
+      blocks: [
+        { code: 'OLD', name: 'Old', tasks: [done('OLD.1')] },
+        { code: 'GET', name: 'Get', tasks: [done('GET.1'), task('GET.2', 'Two', ['OLD.1'])] },
+        { code: 'SID', name: 'Side', tasks: [task('SID.1', 'One', ['GET.2'])] },
+        { code: 'OPS', name: 'Ops', tasks: [task('OPS.1', 'One')] },
+        { code: 'EMP', name: 'Empty', tasks: [] },
+      ],
+      chapters: [
+        { name: 'Launch', blocks: ['OLD', 'GET'] },
+        { name: 'Launch', blocks: ['SID', 'EMP'] },
+      ],
+    };
+    const html = renderPage(readView(plan, []), { name: 'x', nonce: 'n', live: false });
+    const side = /<nav class="side".*?<\/nav>/s.exec(html)?.[0] ?? '';
+    const readPage = (route: string): string =>
+      new RegExp(`<section class="page" data-route="${route}">.*?</section>`, 's').exec(html)?.[0] ?? '';
+
+    it('lists each chapter’s own open blocks, even when two chapters share a name, then the tracks', () => {
+      const groups = side.split('<div class="ch">').slice(1);
+      const codes = groups.map((group) => [...group.matchAll(/data-nav="block\/(\w+)"/g)].map((match) => match[1]));
+
+      expect(groups.map((group) => group.slice(0, group.indexOf('<')))).toEqual([
+        '1 · Launch',
+        '2 · Launch',
+        'Parallel tracks',
+      ]);
+      expect(codes[0]).toEqual(['GET']);
+      expect(codes[1]).toEqual(['SID', 'EMP']);
+      expect(codes[2]?.[0]).toBe('OPS');
+    });
+
+    it('folds the finished blocks away, and says how many the plan’s graph leaves out', () => {
+      expect(side).toContain('<details class="fold"><summary>1 block done</summary>');
+      expect(readPage('plan')).toContain('<span class="note">1 block finished, left out</span>');
+    });
+
+    it('shows on a block’s page what it waits on, and the tasks of other blocks in a lane of their own', () => {
+      const own = readPage('block/SID');
+
+      expect(own).toContain('waits on <a class="wchip" href="#/block/GET">GET</a>');
+      expect(own).toContain('Other blocks it waits on');
+      expect(own).toContain('<div class="eyebrow">Launch</div>');
+      expect(readPage('block/OPS')).toContain('<div class="eyebrow">Parallel track</div>');
+    });
+
+    it('does not link a block’s done pile to the page it is on', () => {
+      expect(readPage('plan')).toContain('data-pile="GET" data-href="#/block/GET"');
+      expect(readPage('block/GET')).toContain(
+        'data-pile="GET" data-tip-text="1 done in GET. The Tasks tab lists them."',
+      );
+    });
+  });
+
+  it('says nothing is left, rather than that tasks wait, once every task is done', () => {
+    const blocks = [{ code: 'GET', name: 'Get', tasks: [{ ...task('GET.1', 'One'), commit: 'abc1234' }] }];
+    const done = renderPage(readView({ blocks }, []), { name: 'x', nonce: 'n', live: false });
+
+    expect(done).toContain('Nothing left here.');
+    expect(done).not.toContain('Every task left is started or waiting.');
+  });
+
+  it('files a block with no tasks among the open ones, not the done', () => {
+    const empty = renderPage(readView({ blocks: [...PLAN.blocks, { code: 'EMP', name: 'Empty', tasks: [] }] }, []), {
+      name: 'x',
+      nonce: 'n',
+      live: false,
+    });
+
+    expect(empty).not.toContain('<details class="fold">');
+    expect(empty).toContain('No tasks yet.');
+  });
+});
