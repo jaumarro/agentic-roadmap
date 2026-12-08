@@ -53,6 +53,13 @@ describe('renderPage', () => {
     expect(page.match(/<template id="tip:/g)).toHaveLength(3);
   });
 
+  it('gives the keyboard a way past the sidebar, a panel and a plan that take focus, and a place to say things', () => {
+    expect(page).toContain('<body><button class="skip" data-skip>Skip to the plan</button>');
+    expect(page).toContain('<main id="main" tabindex="-1">');
+    expect(page).toContain('<aside id="panel" class="panel" hidden aria-label="Task" tabindex="-1">');
+    expect(page).toContain('<div id="said" class="sr" role="status"></div>');
+  });
+
   it('names what a placeholder or a picture alone would not: its two inputs, its tab panels and its graphs', () => {
     expect(page).toContain('<input id="search" type="search" aria-label="Find a task or block"');
     expect(page).toContain('<input class="fil" id="filter" aria-label="Filter blocks"');
