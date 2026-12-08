@@ -384,4 +384,21 @@ describe('a commit written as a number', () => {
 
     expect(capture(['next'], root).text).toContain('a commit is a quoted sha');
   });
+
+  it('keeps a block’s Windows line endings and its folded text, as add does', () => {
+    const root = repo();
+    const file = join(root, 'roadmap', 'GET.yaml');
+    const folded = 'title: >-\n      Write the first real block\n      of this roadmap';
+    const text = readFileSync(file, 'utf8').replace('title: Write the first real block of this roadmap', folded);
+    writeFileSync(file, text.replaceAll('\n', '\r\n'));
+    commit(root, 'feat: write the first block');
+
+    expect(capture(['close', 'GET.1'], root).code).toBe(0);
+    expect(capture(['add', 'GET', 'One more', '--done-when', 'x', '--lines', '20'], root).code).toBe(0);
+
+    const written = readFileSync(file, 'utf8');
+    expect(written.replaceAll('\r\n', '')).not.toMatch(/[\r\n]/);
+    expect(written).toContain(folded.replaceAll('\n', '\r\n'));
+    expect(written).toContain('title: One more\r\n');
+  });
 });
