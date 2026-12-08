@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 
+import { LIVE_FUNCTIONS } from './view.script.live.view.ts';
 import { POINTER_FUNCTIONS } from './view.script.pointer.view.ts';
 import { SEARCH_FUNCTIONS } from './view.script.search.view.ts';
 
@@ -267,6 +268,7 @@ function runViewer(): Viewer {
   });
 
   addEventListener('hashchange', apply);
+  document.addEventListener('roadmap:swap', apply);
   apply();
   return { byId, all, readRoute, writeRoute, select, readIndex, readMs, toast, copy };
 }
@@ -290,6 +292,7 @@ const PARTS = [
   { sources: CORE_FUNCTIONS.map(String), start: 'const viewer = runViewer();' },
   { sources: POINTER_FUNCTIONS.map(String), start: 'runPointer(viewer);' },
   { sources: SEARCH_FUNCTIONS.map(String), start: 'runSearch(viewer);' },
+  { sources: LIVE_FUNCTIONS.map(String), start: 'runLive(viewer);' },
 ];
 
 /** The script as the page runs it: every function it needs, then the calls that start the viewer. */
