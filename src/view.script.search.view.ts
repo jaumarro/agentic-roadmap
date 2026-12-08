@@ -79,6 +79,10 @@ function runSearch(viewer: Viewer): void {
       results.append(none);
     }
     results.hidden = false;
+    // The list is drawn, not focused, so its size is said aloud for whoever cannot see it change.
+    const said = viewer.byId('said');
+    const count = matches.length === 1 ? '1 result' : `${matches.length} results`;
+    if (said !== null) said.textContent = matches.length === 0 ? 'Nothing matches.' : count;
   };
   const openResult = (button: HTMLElement | null | undefined): void => {
     if (button === null || button === undefined || !(search instanceof HTMLInputElement)) return;
