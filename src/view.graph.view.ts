@@ -3,7 +3,9 @@ import {
   CARD_WIDTH_PX,
   placeBlocks,
   placeTasks,
+  routeLinks,
   type Lane,
+  type Link,
   type PlacedLane,
   type Point,
   type Spread,
@@ -37,6 +39,38 @@ function shorten(title: string): string {
 function readCurve(from: Point, to: Point): string {
   const middle = (from.x + to.x) / 2;
   return `M${from.x} ${from.y}C${middle} ${from.y} ${middle} ${to.y} ${to.x} ${to.y}`;
+}
+
+/** A line of the task graph: what it joins, how it looks, and the link the layout routes. */
+type Wire = { kind: string; marker: string; from: string; to: string; link: Link };
+
+// How much of each leg a turn rounds off.
+const CORNER_PX = 7;
+
+function stepToward(from: Point, to: Point): Point {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const share = Math.min(CORNER_PX, length / 2) / Math.max(1, length);
+  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+}
+
+/** A route as a path: straight legs between its corners, each turn rounded. */
+function drawRoute(corners: Point[]): string {
+  const moves = corners.map((corner, at) => {
+    const before = corners[at - 1];
+    const after = corners[at + 1];
+    if (before === undefined) return `M${corner.x} ${corner.y}`;
+    if (after === undefined) return `L${corner.x} ${corner.y}`;
+    const enter = stepToward(corner, before);
+    const leave = stepToward(corner, after);
+    return `L${enter.x} ${enter.y}Q${corner.x} ${corner.y} ${leave.x} ${leave.y}`;
+  });
+  return moves.join('');
+}
+
+/** Whether `task` requires a done task of `block`, which is what a pile's line to it stands for. */
+function isFedBy(task: ViewTask | undefined, block: string, byId: Map<string, ViewTask>): boolean {
+  const required = task?.requires.flatMap((id) => byId.get(id) ?? []) ?? [];
+  return required.some((each) => each.block === block && each.state === 'done');
 }
 
 function renderMarkers(prefix: string): string {
@@ -94,37 +128,42 @@ export function renderTaskGraph(
       `<g class="lane"><line x1="16" x2="${layout.width - 16}" y1="${lane.top}" y2="${lane.top}"/><text class="laneh" x="20" y="${lane.top + 20}">${escape(lane.key)}</text><text class="lanen" x="20" y="${lane.top + 36}">${escape(shorten(lane.label))}</text></g>`,
   );
 
-  const edges = view.edges.flatMap((edge) => {
+  const taskWires = view.edges.flatMap((edge): Wire[] => {
     const from = shown(edge.from);
     const to = shown(edge.to);
     if (from === undefined || to === undefined) return [];
-    const path = readCurve({ x: from.x + 15, y: from.y }, { x: to.x - 18, y: to.y });
-    const kind = edge.critical ? 'c' : 'a';
-    return [
-      `<path class="edge${readModifier('is-critical', edge.critical)}" data-from="${escape(edge.from)}" data-to="${escape(edge.to)}" d="${path}" marker-end="url(#${escape(prefix)}-${kind})"/>`,
-    ];
+    const look = edge.critical ? { kind: 'edge is-critical', marker: 'c' } : { kind: 'edge', marker: 'a' };
+    return [{ ...look, from: edge.from, to: edge.to, link: { from, to, reach: 15, trunk: edge.from } }];
   });
-  const pileEdges = layout.lanes.flatMap((lane) => {
+  const pileWires = layout.lanes.flatMap((lane): Wire[] => {
     const pile = lane.pile;
     if (pile === null) return [];
-    return [...layout.tasks].flatMap(([id, to]) => {
-      const fed = byId.get(id)?.requires.some((each) => {
-        const required = byId.get(each);
-        return required?.block === lane.key && required.state === 'done';
-      });
-      return fed === true
-        ? [
-            `<path class="edge pile-edge" data-from="pile:${escape(lane.key)}" data-to="${escape(id)}" d="${readCurve({ x: pile.x + 24, y: pile.y }, { x: to.x - 18, y: to.y })}" marker-end="url(#${escape(prefix)}-a)"/>`,
-          ]
-        : [];
-    });
+    const trunk = `pile:${lane.key}`;
+    return [...layout.tasks]
+      .filter(([id]) => isFedBy(byId.get(id), lane.key, byId))
+      .map(([id, to]) => ({
+        kind: 'edge pile-edge',
+        marker: 'a',
+        from: trunk,
+        to: id,
+        link: { from: pile, to, reach: 24, trunk },
+      }));
   });
+  const wires = [...taskWires, ...pileWires];
+  const routes = routeLinks(
+    wires.map((wire) => wire.link),
+    [...layout.tasks.values()],
+  );
+  const edges = wires.map(
+    (wire, at) =>
+      `<path class="${wire.kind}" data-from="${escape(wire.from)}" data-to="${escape(wire.to)}" d="${drawRoute(routes[at] ?? [])}" marker-end="url(#${escape(prefix)}-${wire.marker})"/>`,
+  );
   const piles = layout.lanes.flatMap((lane) => (lane.pile === null ? [] : [renderPile(lane, lane.pile, home)]));
   const nodes = [...layout.tasks].flatMap(([id, at]) => {
     const task = byId.get(id);
     return task === undefined ? [] : [renderNode(task, at)];
   });
-  return `<svg class="tgraph" data-graph="${escape(prefix)}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" data-width="${layout.width}" data-height="${layout.height}">${renderMarkers(prefix)}${headers.join('')}${laneMarks.join('')}<g class="edges">${edges.join('')}${pileEdges.join('')}</g>${piles.join('')}${nodes.join('')}</svg>`;
+  return `<svg class="tgraph" data-graph="${escape(prefix)}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" data-width="${layout.width}" data-height="${layout.height}">${renderMarkers(prefix)}${headers.join('')}${laneMarks.join('')}<g class="edges">${edges.join('')}</g>${piles.join('')}${nodes.join('')}</svg>`;
 }
 
 /** The blocks as cards, in columns by the chain of blocks each waits on, with an arrow for each wait. */
