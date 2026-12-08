@@ -155,6 +155,7 @@ tasks:
     requires: [COR.4]
     doneWhen: close and add on a CRLF block keep CRLF, and a folded >- scalar stays folded
     lines: 20
+    commit: '43f8ff8'
   - id: COR.26
     title: close prefers the commit that fits the task over tooling commits
     requires: [COR.19]
