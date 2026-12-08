@@ -3,7 +3,7 @@ import type { Roadmap, Task } from './roadmap.model.ts';
 // What a task marked `doc` weighs against tasks sized in lines of logic.
 const DOC_WEIGHT = 20;
 
-export function weigh(task: Task): number {
+export function weigh(task: Pick<Task, 'lines'>): number {
   return task.lines === 'doc' ? DOC_WEIGHT : task.lines;
 }
 
