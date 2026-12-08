@@ -1,5 +1,7 @@
 /// <reference lib="dom" />
 
+import { SEARCH_FUNCTIONS } from './view.script.search.view.ts';
+
 // Every function in this file is inlined into the page as its source text, so none may reach a value outside the file:
 // the page has only these functions, the browser's globals, and nothing imported.
 
@@ -283,7 +285,10 @@ export const CORE_FUNCTIONS = [
 ];
 
 // Each file of the script: its functions as source text, and the line that starts it once the core has run.
-const PARTS = [{ sources: CORE_FUNCTIONS.map(String), start: 'const viewer = runViewer();' }];
+const PARTS = [
+  { sources: CORE_FUNCTIONS.map(String), start: 'const viewer = runViewer();' },
+  { sources: SEARCH_FUNCTIONS.map(String), start: 'runSearch(viewer);' },
+];
 
 /** The script as the page runs it: every function it needs, then the calls that start the viewer. */
 export const VIEW_SCRIPT = [...PARTS.flatMap((part) => part.sources), ...PARTS.map((part) => part.start)].join('\n');
