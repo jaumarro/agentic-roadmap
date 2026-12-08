@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +11,13 @@ function roadmap(block: string): string {
   initRoadmap(root);
   writeFileSync(join(root, 'roadmap', 'GET.yaml'), block);
   return root;
+}
+
+function git(root: string, ...args: string[]): string {
+  return execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
 }
 
 function capture(args: string[], cwd: string) {
@@ -126,5 +134,34 @@ describe('health', () => {
     const done = "name: G\ntasks:\n  - id: GET.1\n    title: a\n    doneWhen: x\n    lines: 1\n    commit: 'abc1234'\n";
 
     expect(capture(['health'], roadmap(done)).text).toBe('Everything is done: there is no plan left to measure.\n');
+  });
+
+  it('compares a closed task’s estimate with the lines its commit added, as text and as JSON', () => {
+    const root = roadmap(QUEUE);
+    git(root, 'init', '-q', '-b', 'main');
+    writeFileSync(join(root, 'work.txt'), 'line\n'.repeat(60));
+    writeFileSync(join(root, 'image.bin'), Buffer.from([0, 1, 2, 0]));
+    git(root, 'add', '-A');
+    git(root, 'commit', '-qm', 'feat: the work');
+    const sha = git(root, 'rev-parse', '--short', 'HEAD');
+    const closed = QUEUE.replace('lines: 40\n', `lines: 40\n    commit: '${sha}'\n`);
+    writeFileSync(join(root, 'roadmap', 'GET.yaml'), closed);
+    const added = Number(git(root, 'show', '--shortstat', '--format=', sha).match(/(\d+) insertions/)?.[1]);
+
+    const health: unknown = JSON.parse(capture(['health', '--json'], root).text);
+
+    const ratio = Math.round((added / 40) * 100) / 100;
+    const figures = { tasks: 1, estimated: 40, added, ratio };
+    expect(health).toMatchObject({ estimates: { ...figures, blocks: [{ block: 'GET', ...figures }] } });
+    expect(capture(['health'], root).text).toContain(
+      `  Estimates       1 task closed added ${ratio.toFixed(1)}× the lines estimated: GET ${ratio.toFixed(1)}×\n`,
+    );
+  });
+
+  it('has no estimates to give outside a repo, and none against a revision', () => {
+    const health: unknown = JSON.parse(capture(['health', '--json'], roadmap(QUEUE)).text);
+
+    expect(health).toMatchObject({ estimates: { tasks: 0, ratio: null, blocks: [] } });
+    expect(capture(['health'], roadmap(QUEUE)).text).not.toContain('Estimates');
   });
 });

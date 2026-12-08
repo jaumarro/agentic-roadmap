@@ -11,6 +11,7 @@ import {
   listFree,
   listInProgress,
   listRows,
+  measureEstimates,
   measureHealth,
   measureProgress,
   readGraph,
@@ -45,7 +46,8 @@ describe('the library', () => {
     expect(listRows(roadmap, [], {})).toEqual(readJson(['list'], root));
     expect(readGraph(roadmap, [], false)).toEqual(readJson(['graph'], root));
     expect(measureProgress(roadmap)).toEqual(readJson(['status'], root));
-    expect(measureHealth(roadmap)).toEqual(readJson(['health'], root));
+    const estimates = measureEstimates(roadmap, new Map());
+    expect({ ...measureHealth(roadmap), estimates }).toEqual(readJson(['health'], root));
     expect(listFree(roadmap, [])).toEqual(readJson(['free', '9'], root));
   });
 
