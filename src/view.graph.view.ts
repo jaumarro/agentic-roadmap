@@ -6,6 +6,7 @@ import {
   type Lane,
   type PlacedLane,
   type Point,
+  type Spread,
 } from './view.layout.service.ts';
 import type { TaskState } from './state.service.ts';
 import {
@@ -57,17 +58,30 @@ function renderPile(lane: PlacedLane, at: Point, home: string | null): string {
   // On the block's own page the pile cannot open the page it is already on.
   const link =
     lane.key === home
-      ? `data-tip-text="${count}. The Tasks tab lists them."`
+      ? `data-tip-text="${count}. All shows them."`
       : `data-href="#/block/${escape(lane.key)}" role="link" data-tip-text="${count}. Open the block to see them."`;
   return `<g class="pile" data-pile="${escape(lane.key)}" ${link} tabindex="0" aria-label="${count}" transform="translate(${at.x} ${at.y})"><circle r="22"/><text class="pilen" y="2" text-anchor="middle">${lane.done}</text><text class="pilel" y="14" text-anchor="middle">done</text></g>`;
 }
 
+/** Where a task graph sits, and how it spreads its tasks. */
+export type GraphPlace = {
+  /** What its marker ids start with, so two graphs on one page do not share them. */
+  prefix: string;
+  /** The block whose page the graph is on; null on the plan's. */
+  home?: string | null;
+  spread?: Spread;
+};
+
 /**
- * The tasks of `lanes` as dots in waves, a lane per block, with their requirements as arrows and done tasks piled.
- * `home` is the block whose page the graph is on, null on the plan's.
+ * The tasks of `lanes` as dots in columns, a lane per block, with their requirements as arrows and done tasks piled.
+ * By wave it draws the tasks left; by step it can draw the done ones as dots too.
  */
-export function renderTaskGraph(view: View, lanes: Lane[], prefix: string, home: string | null = null): string {
-  const layout = placeTasks(lanes);
+export function renderTaskGraph(
+  view: View,
+  lanes: Lane[],
+  { prefix, home = null, spread = 'wave' }: GraphPlace,
+): string {
+  const layout = placeTasks(lanes, spread);
   const byId = new Map(view.tasks.map((task) => [task.id, task]));
   const shown = (id: string) => layout.tasks.get(id);
 
