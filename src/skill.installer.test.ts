@@ -42,7 +42,7 @@ describe('install-skill', () => {
     'always names the command in full in %s, as `npx roadmap` can fetch an unrelated package',
     (path) => {
       const lines = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').split('\n');
-      expect(lines.filter((line) => /(^|`|exec |npx |\$ )roadmap [a-z<]/.test(line))).toEqual([]);
+      expect(lines.filter((line) => /(^|`|\$ |npx )roadmap [a-z<]|exec roadmap\b/.test(line))).toEqual([]);
     },
   );
 

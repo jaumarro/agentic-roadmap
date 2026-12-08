@@ -77,7 +77,7 @@ describe('documented examples', () => {
       for (const line of example.trim().split('\n')) {
         // The quickstart uses only space-separated arguments and double-quoted text, never shell evaluation.
         const args = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2] ?? '');
-        const prefix = args[0] === 'git' ? ['git'] : ['pnpm', 'exec', 'roadmap'];
+        const prefix = args[0] === 'git' ? ['git'] : ['pnpm', 'exec', 'agentic-roadmap'];
         expect(args.slice(0, prefix.length)).toEqual(prefix);
         if (args[0] === 'git') git(root, args.slice(1));
         else {
