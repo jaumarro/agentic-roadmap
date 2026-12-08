@@ -14,6 +14,28 @@
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
     "typescript/no-unsafe-call": "error",
-    "typescript/switch-exhaustiveness-check": "error"
-  }
+    "typescript/switch-exhaustiveness-check": "error",
+    "no-restricted-globals": [
+      "error",
+      "document",
+      "window",
+      "location",
+      "navigator",
+      "localStorage",
+      "getComputedStyle",
+      "matchMedia",
+      "requestAnimationFrame",
+      "innerWidth",
+      "innerHeight",
+      "CSS",
+      "DOMParser",
+      "EventSource"
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/view.script*.view.ts"],
+      "rules": { "no-restricted-globals": "off" }
+    }
+  ]
 }
