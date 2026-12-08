@@ -55,6 +55,23 @@ describe('readView', () => {
     expect(view.blocks[1]?.counts).toEqual({ done: 0, started: 0, ready: 1, waiting: 1 });
   });
 
+  it('says a block waits on another only while a task it has left needs one not done there', () => {
+    const blocks = [
+      { code: 'GET', name: 'Get', tasks: [task('GET.1', [], 'abc1234'), task('GET.2')] },
+      { code: 'SID', name: 'Side', tasks: [task('SID.1', ['GET.1'])] },
+      { code: 'OPS', name: 'Ops', tasks: [task('OPS.1', ['GET.2'], 'abc1234'), task('OPS.2', ['GET.1'])] },
+      { code: 'ACC', name: 'Account', tasks: [task('ACC.1', ['GET.2', 'GET.1'])] },
+    ];
+    const waits = readView({ blocks }, []).blocks.map((block) => [block.code, block.waitsOn]);
+
+    expect(waits).toEqual([
+      ['GET', []],
+      ['SID', []],
+      ['OPS', []],
+      ['ACC', ['GET']],
+    ]);
+  });
+
   it('still names a ready task on an unfocused track, which free leaves out', () => {
     const unfocused = readView({ ...PLAN, focus: [] }, []);
 
