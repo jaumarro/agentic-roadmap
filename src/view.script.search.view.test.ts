@@ -18,7 +18,7 @@ function renderPage(index: object[]): string {
   <g class="node" tabindex="0" data-task="LOG.1" aria-label="LOG.1, Write the logger, ready"></g>
   <g class="node" tabindex="0" data-task="API.1" aria-label="API.1, Serve logs, done"></g>
 </svg><table><thead><tr><th data-sort="id" tabindex="0"></th></tr></thead><tbody></tbody></table></section>
-<aside id="panel" hidden></aside><div id="toast" hidden></div>
+<aside id="panel" hidden></aside><div id="toast" hidden></div><div id="said" role="status"></div>
 <script type="application/json" id="index">${JSON.stringify(index).replaceAll('<', '\\u003c')}</script>`;
 }
 
@@ -76,6 +76,18 @@ describe('the viewer script’s search and keys', () => {
 
     expect(window.document.querySelector('.result b')).toBeNull();
     expect(window.document.querySelector('.result span')?.textContent).toBe('Serve <b>logs</b>');
+  });
+
+  it('says aloud how many it found, for whoever cannot see the list change', () => {
+    const window = open();
+    const readSaid = (): string | undefined => window.document.querySelector('#said')?.textContent;
+
+    type(window, 'log');
+    expect(readSaid()).toBe('3 results');
+    type(window, 'logging');
+    expect(readSaid()).toBe('1 result');
+    type(window, 'zzz');
+    expect(readSaid()).toBe('Nothing matches.');
   });
 
   it('says so when nothing matches, and shuts the list on an empty box', () => {
