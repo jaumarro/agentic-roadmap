@@ -27,6 +27,8 @@ function runLive(viewer: Viewer): void {
         .map((entry) => [entry.id, entry.state]),
     );
   const refresh = async (): Promise<void> => {
+    // A page opened on a plan check refuses has none of the parts to swap: once the plan changes it loads whole.
+    if (document.documentElement.dataset['broken'] === 'true') return location.reload();
     const response = await fetch(location.pathname, { cache: 'no-store' });
     // A plan that stops reading keeps the last render on the page, so the reason has to be said.
     if (!response.ok) return viewer.toast((await response.text()).trim());

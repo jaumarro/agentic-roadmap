@@ -231,6 +231,32 @@ function renderIndex(view: View): string {
   return JSON.stringify(entries).replaceAll('<', '\\u003c');
 }
 
+function countProblems(count: number): string {
+  const noun = count === 1 ? 'problem' : 'problems';
+  return `${count} ${noun}`;
+}
+
+/**
+ * The page for a plan `check` refuses, or one that cannot be read: what is wrong, in check's words, and nothing drawn
+ * from a plan that may not hold together. It carries the same parts a live update swaps, emptied, so a page already
+ * open shows the problems in place; opened by itself it reloads whole once the plan is sound.
+ */
+export function renderProblemPage(problems: string[], meta: PageMeta): string {
+  const notices = problems.map((text) => ({ kind: 'error' as const, text, task: null, block: null }));
+  const live = meta.live ? '<span class="live">live</span>' : '';
+  const count = countProblems(problems.length);
+  return `<!doctype html>
+<html lang="en" data-live="${meta.live}" data-broken="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(meta.name)} · roadmap</title><link rel="icon" href="${FAVICON}"><style>${VIEW_STYLE}</style></head>
+<body><div id="app"><header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${live}<a class="alerts" href="#/plan" aria-label="${count}">${renderIcon('risk', 13)}${problems.length}</a></header>
+<div class="body"><main id="main" tabindex="-1"><section class="page" data-route="plan"><div class="hd"><div><div class="eyebrow">Roadmap</div><h1>The plan has ${count}</h1></div></div>
+<p class="calm">check refuses it, so nothing is drawn. Fix what follows and this page follows the plan.</p>
+<div class="sec">${renderCallouts(notices)}</div></section></main></div>
+<div id="templates" hidden></div><script type="application/json" id="index">[]</script></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script nonce="${escape(meta.nonce)}">${VIEW_SCRIPT}</script></body></html>
+`;
+}
+
 /** The whole viewer as one page: every view of the plan, a template per task for its panel and tooltip, and the script. */
 export function renderPage(view: View, meta: PageMeta): string {
   const templates = view.tasks.map((task) => `${renderPanel(task, view)}${renderTip(task, view)}`).join('');

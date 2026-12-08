@@ -50,7 +50,7 @@ import { ROADMAP_DIR, RoadmapError, type Roadmap } from './roadmap.model.ts';
 import { findRoot, initRoadmap, readRoadmap } from './roadmap.repository.ts';
 import { readStagedRoadmap, readRoadmapAt } from './roadmap.git.repository.ts';
 import { describeTask, explainWait, readStates, type TaskState } from './state.service.ts';
-import { renderPage } from './view.page.view.ts';
+import { renderPage, renderProblemPage } from './view.page.view.ts';
 import { openBrowser, serveOnFirstFree } from './view.server.adapter.ts';
 import { readView } from './view.service.ts';
 import {
@@ -300,12 +300,25 @@ function view(root: string, command: Command, io: Io): void {
     io.out(renderPage(read(), { name, nonce: '', live: false }));
     return;
   }
+  // What is wrong with the plan, when check refuses it or it cannot be read: the page shows that in place of the plan.
+  const readProblems = (): string[] => {
+    try {
+      return describeProblems(readRoadmap(root));
+    } catch (error) {
+      if (!(error instanceof RoadmapError)) throw error;
+      return [error.message];
+    }
+  };
+  const draw = (nonce: string): string => {
+    const problems = readProblems();
+    const meta = { name, nonce, live: true };
+    return problems.length > 0 ? renderProblemPage(problems, meta) : renderPage(read(), meta);
+  };
   const source = {
-    render: (nonce: string) => renderPage(read(), { name, nonce, live: true }),
-    read: () => JSON.stringify(read()),
+    render: draw,
+    read: () => draw(''),
     report: (reason: string) => io.err(`${reason}\n`),
   };
-  source.render('');
   const given = readPort(command.port);
   const ports = given === undefined ? Array.from({ length: VIEW_PORTS_TRIED }, (_, at) => VIEW_PORT + at) : [given];
   const start = async (): Promise<string> => {
