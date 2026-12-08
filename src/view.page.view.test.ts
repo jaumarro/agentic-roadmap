@@ -158,6 +158,21 @@ describe('renderPage', () => {
     });
   });
 
+  it('shows what health says: a page of its own, a count in the header, and a callout where the notice applies', () => {
+    const big: Task = { ...task('GET.1', 'One'), doneWhen: 'x', lines: 400 };
+    const blocks = [{ code: 'GET', name: 'Get', tasks: [big, { ...task('GET.2', 'Two'), doneWhen: 'x' }] }];
+    const html = renderPage(readView({ blocks }, []), { name: 'x', nonce: 'n', live: false });
+    const callout = '<span class="ct">GET.1 is ~400 lines, over the cap of 150';
+    const readPart = (start: string, end: string): string => html.split(start)[1]?.split(end)[0] ?? '';
+
+    expect(html).toContain('<a class="blk" href="#/health" data-nav="health">');
+    expect(html).toMatch(/<a class="alerts" href="#\/health" aria-label="\d+ notices?, on the Health page"/);
+    expect(readPart('data-route="health">', '</section>')).toContain(callout);
+    expect(readPart('data-route="block/GET">', '</section>')).toContain(callout);
+    expect(readPart('<template id="panel:GET.1">', '</template>')).toContain(callout);
+    expect(readPart('<template id="panel:GET.2">', '</template>')).not.toContain('class="callout');
+  });
+
   it('says nothing is left, rather than that tasks wait, once every task is done', () => {
     const blocks = [{ code: 'GET', name: 'Get', tasks: [{ ...task('GET.1', 'One'), commit: 'abc1234' }] }];
     const done = renderPage(readView({ blocks }, []), { name: 'x', nonce: 'n', live: false });

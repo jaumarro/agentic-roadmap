@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderIcon, type Icon } from './view.icons.view.ts';
 
-const ICONS: Icon[] = ['search', 'board', 'theme', 'branch', 'risk'];
+const ICONS: Icon[] = ['search', 'board', 'theme', 'branch', 'risk', 'health'];
 
 describe('renderIcon', () => {
   it.each(ICONS)('draws %s as inline SVG that takes the colour of its text and hides from a screen reader', (icon) => {

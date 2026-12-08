@@ -9,7 +9,7 @@ function renderPage(state: string, second = 'ready'): string {
     { kind: 'task', id: 'LOG.1', title: 'Write the logger', state },
     { kind: 'task', id: 'LOG.2', title: 'Rotate the logs', state: second },
   ];
-  return `<span class="live">live</span><label class="search"><input id="search"></label><div id="results" hidden></div>
+  return `<span class="live">live</span><a class="alerts">${state}</a><label class="search"><input id="search"></label><div id="results" hidden></div>
 <nav class="side"><input id="filter"><a data-filter-text="log logging">LOG, ${state}</a></nav>
 <main id="main"><section class="page" data-route="plan"><i class="node ${state}" data-task="LOG.1"></i><i class="pile" data-pile="LOG"></i></section></main>
 <aside id="panel" hidden></aside><div id="toast" hidden></div><div id="tip" hidden></div>
@@ -114,6 +114,16 @@ describe('the viewer script’s live updates', () => {
     sources[0]?.emit('open');
 
     expect(readFetches()).toBe(0);
+  });
+
+  it('swaps the header’s count of notices too, as a change to the plan can raise or settle one', async () => {
+    const { window, sources } = open(true);
+    expect(window.document.querySelector('.alerts')?.textContent).toBe('started');
+
+    sources[0]?.emit('change');
+    await waitForSwap(window);
+
+    expect(window.document.querySelector('.alerts')?.textContent).toBe('done');
   });
 
   it('counts the tasks that changed when there are several', async () => {
