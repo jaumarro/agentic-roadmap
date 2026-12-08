@@ -70,7 +70,8 @@ wave and focus. Graph edges go from prerequisites to dependents. `--mermaid` and
 `view` runs until Ctrl-C and reloads open pages when the plan or the branches change. It answers only requests that
 name the loopback host, and its policy lets the page run no script but its own. Every plan string is drawn as text.
 `--open` opens the system browser; `--html` prints one page that does not follow changes, and serves nothing, so that
-page carries no such policy.
+page carries no such policy. A plan `check` refuses is not drawn: the served page lists what check says and follows the
+plan until it is sound, while `--html` fails as the other commands do.
 
 `next` and `free` are queries, not reservations. They omit tasks with known matching branches and unfocused parallel
 tracks. Read [collaboration](workflow.md#setup-and-collaboration) before using them across sessions or clones.
