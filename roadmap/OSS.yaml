@@ -21,6 +21,7 @@ tasks:
     title: Use the full command name in every doc, and fail on the short one
     doneWhen: README and docs/ write agentic-roadmap in every command, and the test that guards the skill guards them too
     lines: 15
+    commit: 'e9099db'
   - id: OSS.6
     title: Run the packed viewer in CI and check its script parses
     doneWhen: the tarball job runs view --html, and a test fails when the inlined script is not valid JavaScript as built
