@@ -36,7 +36,7 @@ export type ViewBlock = {
   counts: Record<TaskState, number>;
   /** The first of its tasks free would hand out; on an unfocused track, which free skips, its first ready task. */
   next: string | null;
-  /** The other blocks its tasks require, in plan order. */
+  /** The other blocks its tasks left still need a task of, in plan order: a requirement already done is no wait. */
   waitsOn: string[];
 };
 
@@ -146,9 +146,12 @@ export function readView(roadmap: Roadmap, branches: string[]): View {
     (roadmap.chapters ?? []).flatMap((chapter) => chapter.blocks.map((code) => [code, chapter.name])),
   );
   const hasChapters = (roadmap.chapters ?? []).length > 0;
+  const done = new Set(all.filter((task) => task.commit !== undefined).map((task) => task.id));
   const blocks = roadmap.blocks.map((block) => {
     const own = rows.filter((row) => row.block === block.code);
-    const required = new Set(block.tasks.flatMap((task) => task.requires).map((id) => blockOf.get(id)));
+    const left = block.tasks.filter((task) => !done.has(task.id));
+    const awaited = left.flatMap((task) => task.requires).filter((id) => !done.has(id));
+    const required = new Set(awaited.map((id) => blockOf.get(id)));
     return {
       code: block.code,
       name: block.name,
