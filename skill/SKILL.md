@@ -163,6 +163,12 @@ Do not repeat the original write command.
 | Did a plan change worsen the figures? | `agentic-roadmap health --against main --json`          |
 | How many sessions are worth running?  | `agentic-roadmap health --sessions 3 --json`            |
 
+Offer `view` when the user wants to see the plan rather than hear about it: reviewing a proposed plan, following
+several sessions, or asking where things stand across blocks. It serves a page on this machine only and never writes
+the plan: its buttons copy the command to run. It keeps running until stopped, so start it in the background or let
+the user run it, and never wait on it; `view --html > plan.html` writes one static page instead. Read the plan
+yourself with the JSON commands, not from the page.
+
 Prefer JSON over parsing prose. `check`, `next`, `free`, `show`, `why`, `list`, `graph`, `status` and `health` support it.
 An invalid input or failed command can produce no JSON; check the exit code and stderr. `check` can return JSON with
 exit 1 when the plan is unsound, and `health --strict` can do so when it finds problems or a worse comparison.
