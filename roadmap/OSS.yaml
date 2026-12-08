@@ -8,6 +8,7 @@ tasks:
     title: "Write the contributor's guide: set up, checks, where code goes, commits, the plan"
     doneWhen: CONTRIBUTING.md takes a newcomer from clone to a passing pull request without reading AGENTS.md, and the README links to it
     lines: doc
+    commit: '3c7d7f2'
   - id: OSS.3
     title: Adopt a code of conduct with a contact the maintainer chose
     doneWhen: CODE_OF_CONDUCT.md is the Contributor Covenant with a working contact, and the community profile lists it
