@@ -146,8 +146,9 @@ requires and one the focus names, and says which.
 
 `view` serves the plan on this machine as a page: each block's tasks as dots in waves, the critical path, a board and a
 sortable table, with the command that moves each task on. The graph shows the tasks left, or every task with the done
-ones too. A Health page shows what `health` measures, and what it and `check` warn of appears as a callout on the block
-or the task concerned. It follows the plan and the branches as they change.
+ones too. A Health page shows what `health` measures, with how the closed tasks' estimates held, and what it and
+`check` warn of appears as a callout on the block or the task concerned. It follows the plan and the branches as they
+change.
 
 ## Working in parallel
 

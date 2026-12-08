@@ -80,6 +80,10 @@ name the loopback host, and its policy lets the page run no script but its own. 
 page carries no such policy. A plan `check` refuses is not drawn: the served page lists what check says and follows the
 plan until it is sound, while `--html` fails as the other commands do.
 
+Its Health page gives the figures `health` prints, with the estimates against the work over the plan and by block, and
+says so when no closed task tells: outside a repo, or with none closed that has a size in lines and a commit this clone
+holds.
+
 `next` and `free` are queries, not reservations. They omit tasks with known matching branches and unfocused parallel
 tracks. Read [collaboration](workflow.md#setup-and-collaboration) before using them across sessions or clones.
 
