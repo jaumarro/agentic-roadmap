@@ -49,7 +49,7 @@ kbd{font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5p
 .results .none{padding:10px;color:var(--muted);font-size:13px}
 .body{flex:1;display:flex;min-height:0}
 .side{width:264px;flex:none;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:1px;background:var(--chrome);overflow:auto}
-.fil{height:32px;border:1px solid var(--field);border-radius:8px;padding:0 10px;color:var(--ink);font:13px var(--sans);margin-bottom:10px;background:var(--bg);outline:none}
+.fil{height:32px;flex:none;border:1px solid var(--field);border-radius:8px;padding:0 10px;color:var(--ink);font:13px var(--sans);margin-bottom:10px;background:var(--bg);outline:none}
 .fil:focus{border-color:var(--ready)}
 .ch{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 8px 6px}
 .blk{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:3px 8px;padding:7px 8px;border-radius:8px;font-size:13.5px;transition:background var(--t-hover)}
@@ -61,7 +61,9 @@ kbd{font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5p
 .blk small{font:500 11px var(--mono);color:var(--muted)}
 .mini{grid-column:2/4;height:3px;border-radius:3px;background:var(--line);overflow:hidden;display:block}.mini b{display:block;height:100%;border-radius:3px;background:var(--done);transition:width var(--t-state) var(--ease-out)}
 .blk[hidden]{display:none}
-.fold{margin:12px 0 0}.fold summary{font-size:12px;color:var(--muted);padding:4px 8px;cursor:pointer;list-style:none}.fold summary:before{content:"▸ ";}.fold[open] summary:before{content:"▾ "}
+.fold{margin:12px 0 0}.fold summary{font-size:12px;color:var(--muted);padding:4px 8px;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}
+.fold summary:before{content:"";display:inline-block;width:6px;height:6px;border-right:1.7px solid;border-bottom:1.7px solid;transform:rotate(-45deg);margin:0 9px 1px 2px;transition:transform var(--t-hover)}
+.fold[open] summary:before{transform:rotate(45deg);margin-bottom:3px}
 .focus{font:500 11.5px var(--mono);color:var(--muted);padding:10px 8px 2px;border-top:1px solid var(--line2);margin-top:12px}
 .star{color:var(--nexttx);font:600 11px var(--mono);margin-left:5px}
 main{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
