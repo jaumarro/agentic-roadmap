@@ -45,6 +45,7 @@ tasks:
     title: Tell the agent about the viewer in the skill
     doneWhen: the skill says when to offer view and that it only reads
     lines: doc
+    commit: 'd2c9811'
   - id: OSS.11
     title: Count one task as one task
     doneWhen: health's Width line and add --from write "1 task"
