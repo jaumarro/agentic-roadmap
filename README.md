@@ -36,13 +36,13 @@ tasks:
 ```
 
 ```console
-$ roadmap next
+$ agentic-roadmap next
 Next: LOG.1 · Sign in with email
   Done when: a user signs in and sees their page
   Start it on a branch named log-1/…
 ```
 
-`roadmap view` shows the same plan in a browser, and follows it as tasks start and close:
+`agentic-roadmap view` shows the same plan in a browser, and follows it as tasks start and close:
 
 <p align="center">
   <picture>
@@ -59,18 +59,18 @@ Requires Node 20 or later. In an existing Git repo, install it as a dev dependen
 pnpm add -D agentic-roadmap
 ```
 
-The package provides `agentic-roadmap` and its short name, `roadmap`. These examples use `pnpm exec roadmap`.
+The package provides `agentic-roadmap` and its short name, `roadmap`. These examples use `pnpm exec agentic-roadmap`.
 With npm, install with `npm install -D agentic-roadmap` and run `npx agentic-roadmap`. To try it without installing,
 use `npx agentic-roadmap init`; `npx roadmap` without this package installed fetches an unrelated package.
 
 Create a plan, add a block and two tasks, and give that block priority:
 
 ```bash
-pnpm exec roadmap init
-pnpm exec roadmap add-block LOG "Login"
-pnpm exec roadmap add LOG "Sign in with email" --done-when "a user signs in and sees their page" --lines 80
-pnpm exec roadmap add LOG "Remember the session" --done-when "a reload keeps the user signed in" --lines 40 --requires LOG.1
-pnpm exec roadmap focus LOG
+pnpm exec agentic-roadmap init
+pnpm exec agentic-roadmap add-block LOG "Login"
+pnpm exec agentic-roadmap add LOG "Sign in with email" --done-when "a user signs in and sees their page" --lines 80
+pnpm exec agentic-roadmap add LOG "Remember the session" --done-when "a reload keeps the user signed in" --lines 40 --requires LOG.1
+pnpm exec agentic-roadmap focus LOG
 git add roadmap/
 git commit -m "docs: plan login"
 ```
@@ -79,22 +79,22 @@ Run this on your base branch before starting task branches. `init` also creates 
 keep it while learning the workflow, then remove its file and its entry from `roadmap.yaml` when you no longer need it.
 
 ```bash
-pnpm exec roadmap next
-pnpm exec roadmap show LOG.1
+pnpm exec agentic-roadmap next
+pnpm exec agentic-roadmap show LOG.1
 git switch -c log-1/sign-in
 ```
 
 Implement sign-in, run your repo's checks, and commit the work. Then record that commit in the plan:
 
 ```bash
-pnpm exec roadmap close LOG.1
+pnpm exec agentic-roadmap close LOG.1
 git add roadmap/
 git commit -m "docs: close LOG.1"
-pnpm exec roadmap status
+pnpm exec agentic-roadmap status
 ```
 
 Merge the branch through your usual process. **If your repo uses squash merges, merge the work first**, then close the
-task with `pnpm exec roadmap close LOG.1 --commit <squashed-sha>` on the base branch. The
+task with `pnpm exec agentic-roadmap close LOG.1 --commit <squashed-sha>` on the base branch. The
 [workflow guide](docs/workflow.md) covers closing, rebasing and stacked branches.
 
 ## Use it with coding agents
@@ -104,7 +104,7 @@ The [workflow skill](skill/SKILL.md) tells an agent how to choose a task, work o
 For Claude Code:
 
 ```bash
-pnpm exec roadmap install-skill
+pnpm exec agentic-roadmap install-skill
 ```
 
 This copies the skill to `.claude/skills/roadmap-workflow/SKILL.md`. Run it again after upgrading the package.
@@ -155,8 +155,8 @@ when merged.
 Two optional installs help keep plan changes valid and merge independent edits:
 
 ```bash
-pnpm exec roadmap install-hook
-pnpm exec roadmap install-merge-driver
+pnpm exec agentic-roadmap install-hook
+pnpm exec agentic-roadmap install-merge-driver
 ```
 
 The hook checks the staged plan before commits that touch it. The merge driver merges YAML tasks by ID; conflicting

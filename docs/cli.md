@@ -1,7 +1,8 @@
 # CLI reference
 
-Commands below use the installed `roadmap` binary: prefix them with `pnpm exec`, or use `npx agentic-roadmap`.
-`roadmap help` lists commands; `roadmap <command> --help` or `roadmap help <command>` shows one command.
+Commands below are written without the binary: run them as `pnpm exec agentic-roadmap <command>` or
+`npx agentic-roadmap <command>`. `agentic-roadmap help` lists commands; `agentic-roadmap <command> --help` or
+`agentic-roadmap help <command>` shows one command.
 
 ## Location and common options
 
