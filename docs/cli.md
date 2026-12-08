@@ -202,9 +202,21 @@ exits 1 when `sound` is false.
   "backward": [],
   "oversized": [],
   "savings": [],
-  "problems": []
+  "problems": [],
+  "estimates": {
+    "tasks": 1,
+    "estimated": 30,
+    "added": 42,
+    "ratio": 1.4,
+    "blocks": [{ "block": "LOG", "tasks": 1, "estimated": 30, "added": 42, "ratio": 1.4 }]
+  }
 }
 ```
+
+`estimates` compares each closed task's `lines` with the lines its commit added, over the plan and by block: `ratio`
+is `added` over `estimated`, so 1.4 reads as 40 % more than planned, and `null` with no task to tell by. A task sized
+`doc`, or closed with a commit this clone lacks or a merge, is left out. The text gives it as one `Estimates` line.
+`health --against` leaves it out.
 
 `health --against <ref> --json`: `{ "against", "before", "after", "worse" }`, where `before` and `after` are shaped as
 `health --json`, and `worse` names the figures that got worse by their keys: `criticalPath`, `parallelism`, `width` or

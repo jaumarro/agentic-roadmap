@@ -43,9 +43,10 @@ This can read a plan from an archive, Git snapshot or in-memory files without a 
 | `listRows(roadmap, branches, filter)` | Task rows, optionally filtered with `{ block, state }`; pass `{}` for all |
 | `readGraph(roadmap, branches, all)`   | Graph nodes and edges; `all: true` includes done tasks                    |
 | `measureProgress(roadmap)`            | Block progress, as `status --json`                                        |
-| `measureHealth(roadmap)`              | Health figures and problems, as `health --json`                           |
+| `measureHealth(roadmap)`              | Health figures and problems, as `health --json` without `estimates`       |
 | `describeHealthProblem(problem)`      | One health problem in words, with a suggested action                      |
 | `simulateSessions(roadmap, count)`    | How long `count` sessions take, as `sessions` in `health --sessions`      |
+| `measureEstimates(roadmap, added)`    | `estimates` of `health --json`, from a `Map` of commit sha to lines added |
 
 The package exports the associated types, including `Roadmap`, `Block`, `Task`, `Chapter`, `Warnings`, `Problem`,
 `TaskState`, `ShownTask`, `Wait`, `FreeTask`, `InProgress`, `Row`, `Graph`, `Progress`, `Health`, `HealthProblem`,
