@@ -141,6 +141,9 @@ read structured results. See the [CLI reference](docs/cli.md).
 `check` finds invalid dependencies, cycles and missing commits. `health` uses task size estimates to measure the
 critical path and potential parallelism, and suggests where to split tasks or remove unnecessary dependencies.
 
+`agentic-roadmap drop <ID>` removes a task that is no longer wanted. It refuses a done task, one another task still
+requires and one the focus names, and says which.
+
 `view` serves the plan on this machine as a page: each block's tasks as dots in waves, the critical path, a board and a
 sortable table, with the command that moves each task on. The graph shows the tasks left, or every task with the done
 ones too. A Health page shows what `health` measures, and what it and `check` warn of appears as a callout on the block

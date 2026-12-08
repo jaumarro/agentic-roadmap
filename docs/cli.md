@@ -25,6 +25,7 @@ accept it. Writes produce human-readable output.
 | `add --from FILE\|-`                                                     | Imports the table under `<!-- roadmap -->`; `-` reads stdin                        |
 | `requires <ID> [--add ID,ID] [--drop ID,ID]`                             | Adds and drops requirements of a task; refuses a change that breaks the plan       |
 | `split <ID> <TITLE> --done-when TEXT --lines N\|doc [--keep N\|doc]`     | Splits a pending task in two; the second part gets a new ID and requires the first |
+| `drop <ID>`                                                              | Removes a pending task nothing requires; refuses the rest with the reason          |
 | `focus <CODE\|ID>...`                                                    | Saves priority entries in order; shared through `roadmap.yaml`                     |
 | `focus --clear`                                                          | Clears the saved preference                                                        |
 | `close <ID> [--commit REVISION]`                                         | Records a work commit once requirements are done                                   |
@@ -45,6 +46,11 @@ less the second's, or what `--keep` says. Every task that required the original 
 block, and all the files change or none does. A task that had the original under `confirmed` loses that entry: it
 confirmed the whole, so `health` asks again about the second part. The second part inherits `risky` and `ref`. The
 first part's acceptance criterion is left as written, so edit it in the YAML to describe only that part.
+
+`drop` removes a task from its block's file and ends with the health delta. It refuses an ID no task has, a done
+task, which is the record of its commit, a task other tasks require, naming them, and a task the focus names. Drop the
+requirement with `requires <ID> --drop`, or set the focus again, then drop the task. In a git repo, `add` does not
+give out again the ID of a dropped task that a commit once held.
 
 `--from` paths are relative to the current working directory, even with `--root`. Blocks must already exist. Import
 validates all rows together; failed later block writes roll back earlier ones. When a write reports that the YAML
@@ -243,7 +249,7 @@ while 0.x, or a major release from 1.0. Consumers should allow unknown fields.
 | --------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- |
 | `next`, `free`, `list`, `show`, `why`, `view` | works; no task shows started  | a local or fetched branch named after a task marks it started     |
 | `add`, `split`                                | works                         | ids also skip those on every branch and every worktree            |
-| `requires`                                    | works                         | no difference                                                     |
+| `requires`, `drop`                            | works                         | no difference                                                     |
 | `close`                                       | refuses: commits are git's    | without `--commit`, takes the task's newest work commit (below)   |
 | `check`                                       | every cited commit is missing | also checks every cited commit exists; `--staged` reads the index |
 | `install-hook`, `install-merge-driver`        | refuses                       | writes the hook, or the driver into `.git/config`                 |

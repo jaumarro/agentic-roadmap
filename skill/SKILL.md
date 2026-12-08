@@ -130,7 +130,9 @@ To change a task's requirements, run `agentic-roadmap requires <ID> --add ID,ID 
 first and reports the health delta. To split a task `health` calls oversized, run
 `agentic-roadmap split <ID> "<second part>" --done-when "<text>" --lines <N>`: the ID stays with the first part, the
 second gets a new one, and what waited on the task moves to the second. Then edit the first part's `doneWhen` in the
-block YAML so it describes only that part. To change a title, criterion, estimate or `risky`, edit the block YAML. Keep
+block YAML so it describes only that part. To remove a task that is no longer wanted, run
+`agentic-roadmap drop <ID>`: it refuses a done task, one another task requires, naming them, and one the focus names,
+so drop that requirement or set the focus again first. To change a title, criterion, estimate or `risky`, edit the block YAML. Keep
 IDs stable. A new block is appended to `blocks`; reorder the list when needed. With chapters configured, place it in a chapter unless it should
 remain a parallel track.
 

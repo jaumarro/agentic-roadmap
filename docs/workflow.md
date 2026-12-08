@@ -82,7 +82,8 @@ Use small tasks with an observable result. Estimate lines of logic, excluding te
 task uses; an unnecessary dependency prevents parallel work. Change a task's requirements with
 `agentic-roadmap requires LOG.4 --add LOG.2 --drop LOG.3`, which refuses a change that breaks the plan. Split a task that is
 too big with `agentic-roadmap split LOG.4 "Second half" --done-when "..." --lines 80`: `LOG.4` stays as the first part, and
-what waited on it now waits on the new second part. Edit titles,
+what waited on it now waits on the new second part. Remove a task that is no longer wanted with
+`agentic-roadmap drop LOG.5`: it refuses a done task, one another task requires and one the focus names. Edit titles,
 acceptance criteria, estimates and risk flags in the block YAML when needed. Keep IDs stable and let `close` write
 commits.
 
