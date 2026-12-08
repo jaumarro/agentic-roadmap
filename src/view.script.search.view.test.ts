@@ -146,6 +146,8 @@ describe('the viewer script’s search and keys', () => {
 
     press(window, 'b');
     expect(window.location.hash).toBe('#/board');
+    press(window, 'h');
+    expect(window.location.hash).toBe('#/health');
     press(window, 'p');
     expect(window.location.hash).toBe('#/plan');
     press(window, 't');
