@@ -2,7 +2,7 @@ import type { ViewHealth, ViewNotice } from './view.health.service.ts';
 import { renderIcon } from './view.icons.view.ts';
 import { escape } from './view.markup.view.ts';
 
-const KINDS = { problem: 'Health', warning: 'Check' };
+const KINDS = { error: 'Check', problem: 'Health', warning: 'Check' };
 
 function countNotices(count: number): string {
   const noun = count === 1 ? 'notice' : 'notices';

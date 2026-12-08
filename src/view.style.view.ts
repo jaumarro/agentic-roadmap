@@ -239,7 +239,7 @@ td.m{font:500 12px var(--mono);color:var(--muted)}
 .callout .ic{color:var(--risktx);margin-top:2px}
 .callout .ck{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--risktx);margin-top:2px}
 .callout .ct{flex:1;min-width:0}
-.callout.is-warning{background:var(--startedbg)}.callout.is-warning .ic,.callout.is-warning .ck{color:var(--startedtx)}
+.callout:not(.is-error){background:var(--startedbg)}.callout:not(.is-error) .ic,.callout:not(.is-error) .ck{color:var(--startedtx)}
 .lead{font:600 11.5px var(--mono);border:1px solid var(--field);border-radius:6px;padding:1px 7px;background:var(--card);color:var(--ink2)}
 .lead:hover{border-color:var(--ink)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
