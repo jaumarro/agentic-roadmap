@@ -20,6 +20,10 @@ needs, and record the commit that finished it.
 The plan is YAML in `roadmap/`. Dependencies decide which tasks are ready, branch names show which have started, and
 commits show which are done. Review the plan in the same pull requests as the code. No server or database needed.
 
+It is for anyone whose work is bigger than one sitting: one person with one agent picking up tomorrow where today
+stopped, or a team running several sessions at once. The plan and the commands are the same in both; parallel work
+only adds that the plan says what can run side by side.
+
 ```yaml
 # roadmap/LOG.yaml
 name: Login
@@ -120,19 +124,19 @@ read structured results. See the [CLI reference](docs/cli.md).
 
 ## Daily use
 
-| Need                                     | Command after `pnpm exec roadmap` |
-| ---------------------------------------- | --------------------------------- |
-| Choose the next task                     | `next`                            |
-| Read a task and its acceptance criterion | `show LOG.1`                      |
-| Explain what blocks a task               | `why LOG.2`                       |
-| Find work for several sessions           | `free 3`                          |
-| See dependencies and parallel work       | `list --by wave` or `graph`       |
-| Browse the plan in a browser             | `view --open`                     |
-| Check the plan is valid                  | `check`                           |
-| Find large tasks and bottlenecks         | `health`                          |
-| Compare a plan change                    | `health --against main`           |
-| See how long N sessions take             | `health --sessions 3`             |
-| Show progress                            | `status`                          |
+| Need                                     | Command after `pnpm exec agentic-roadmap` |
+| ---------------------------------------- | ----------------------------------------- |
+| Choose the next task                     | `next`                                    |
+| Read a task and its acceptance criterion | `show LOG.1`                              |
+| Explain what blocks a task               | `why LOG.2`                               |
+| Find work for several sessions           | `free 3`                                  |
+| See dependencies and parallel work       | `list --by wave` or `graph`               |
+| Browse the plan in a browser             | `view --open`                             |
+| Check the plan is valid                  | `check`                                   |
+| Find large tasks and bottlenecks         | `health`                                  |
+| Compare a plan change                    | `health --against main`                   |
+| See how long N sessions take             | `health --sessions 3`                     |
+| Show progress                            | `status`                                  |
 
 `check` finds invalid dependencies, cycles and missing commits. `health` uses task size estimates to measure the
 critical path and potential parallelism, and suggests where to split tasks or remove unnecessary dependencies.
@@ -176,7 +180,7 @@ store of their own. This one is a plan: ordered, with its dependencies checked a
 | From a plan to tasks | the plan ends with a table; `add --from` adds it all, or nothing | issues created one by one      |
 
 Pick a tracker when you want a queue of issues many agents pull from across machines. Pick this when the work is a plan
-you want to read, review and keep sound while several sessions build it.
+you want to read, review and keep sound, whether one session builds it or several.
 
 ## Documentation
 
@@ -186,7 +190,15 @@ you want to read, review and keep sound while several sessions build it.
 - [Library API](docs/api.md): read and analyze a plan from TypeScript or JavaScript.
 - [Agent skill](skill/SKILL.md): the instructions installed for coding agents.
 - [Changelog](CHANGELOG.md) and [releasing](docs/releasing.md).
-- [Contributing](CONTRIBUTING.md): set up, the checks, where code goes and how a change is reviewed.
+
+## Contributing
+
+Bug reports, requests and pull requests are welcome.
+
+- Found a bug or miss something? [Open an issue](https://github.com/jaumarro/agentic-roadmap/issues/new/choose).
+- Want to change the code? [CONTRIBUTING.md](CONTRIBUTING.md) takes you from a clone to a passing pull request. The
+  project plans itself in [roadmap/](roadmap), so the open tasks are there to take.
+- Found a vulnerability? Report it in private, as [SECURITY.md](SECURITY.md) says.
 
 ## License
 
