@@ -19,6 +19,7 @@ version may break the YAML, a command or its `--json` output, and a patch never 
 - `add` and `split` never give out an ID the block's git history once held: a task deleted from the plan keeps its ID
   from coming back.
 - Works on git older than 2.31: `add` takes its lock and `install-hook` finds the repo without `--path-format`.
+- `health`'s Width line and `add --from` count one task as "1 task".
 
 ## 0.7.1
 
