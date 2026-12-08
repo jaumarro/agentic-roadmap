@@ -3,6 +3,12 @@
 Each version's changes, newest first. The version follows [semver](https://semver.org): while it is 0.x, a minor
 version may break the YAML, a command or its `--json` output, and a patch never does.
 
+## Unreleased
+
+- `view [--port N] [--open] [--html]` serves the plan as a page on this machine: each block's tasks as dots in waves
+  with the critical path lit, the blocks as cards, a board and a sortable table, and a panel per task with the command
+  that moves it on. Open pages follow the plan and the branches as they change. `--html` prints one static page.
+
 ## 0.7.1
 
 - A bottleneck within the size cap reads shorter, as "LOG.4 blocks 60 % of the rest of the work while it waits, within
