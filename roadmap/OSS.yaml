@@ -44,6 +44,7 @@ tasks:
     title: Show estimates on the viewer's Health page
     doneWhen: the Health page gives the plan's ratio and each block's, as health prints them, and says so when there is none
     lines: 40
+    commit: '1c5c9ca'
   - id: OSS.10
     title: Tell the agent about the viewer in the skill
     doneWhen: the skill says when to offer view and that it only reads
