@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 
+import { POINTER_FUNCTIONS } from './view.script.pointer.view.ts';
 import { SEARCH_FUNCTIONS } from './view.script.search.view.ts';
 
 // Every function in this file is inlined into the page as its source text, so none may reach a value outside the file:
@@ -287,6 +288,7 @@ export const CORE_FUNCTIONS = [
 // Each file of the script: its functions as source text, and the line that starts it once the core has run.
 const PARTS = [
   { sources: CORE_FUNCTIONS.map(String), start: 'const viewer = runViewer();' },
+  { sources: POINTER_FUNCTIONS.map(String), start: 'runPointer(viewer);' },
   { sources: SEARCH_FUNCTIONS.map(String), start: 'runSearch(viewer);' },
 ];
 
