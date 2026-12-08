@@ -73,6 +73,11 @@ describe('VIEW_STYLE', () => {
     expect(faint).toEqual([]);
   });
 
+  it('keeps the graph’s tools on one line when the page is narrow, cutting the note short before a button wraps', () => {
+    expect(VIEW_STYLE).toContain('.tools .seg{flex:none}.seg button{white-space:nowrap}');
+    expect(VIEW_STYLE).toMatch(/\.note\{[^}]*min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}/);
+  });
+
   it('colours text with the text colours, not with the brighter ones the dots are filled with', () => {
     const coloured = [...VIEW_STYLE.matchAll(/[^-]color:var\((--(?:ready|started|done|next|risk))\)/g)].map(
       (match) => match[1],
