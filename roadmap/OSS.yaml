@@ -48,6 +48,7 @@ tasks:
     title: Count one task as one task
     doneWhen: health's Width line and add --from write "1 task"
     lines: 5
+    commit: '0f1332d'
   - id: OSS.12
     title: Say in the README who it is for, alone or in parallel, and how to take part
     requires: [OSS.2, OSS.1]
