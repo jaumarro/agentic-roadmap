@@ -13,6 +13,8 @@ version may break the YAML, a command or its `--json` output, and a patch never 
   `--html` prints one static page.
 - A command that writes the plan keeps a file's Windows line endings, and the lines of a folded scalar (`>-`) it did
   not change.
+- `add` and `split` never give out an ID the block's git history once held: a task deleted from the plan keeps its ID
+  from coming back.
 - Works on git older than 2.31: `add` takes its lock and `install-hook` finds the repo without `--path-format`.
 
 ## 0.7.1

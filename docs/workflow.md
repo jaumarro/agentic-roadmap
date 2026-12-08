@@ -129,7 +129,8 @@ your branch exists. Across clones, push branches and fetch others' branches; the
 Stale local or remote-tracking branches can keep unfinished tasks marked started; prune or delete them as appropriate.
 
 ID allocation is separate: `add` checks the current plan, local and fetched branches, and other worktrees' uncommitted
-block files while holding a lock shared by the clone. Two independent clones that have not exchanged changes can
+block files while holding a lock shared by the clone. It also goes past every ID the block's history ever held, so
+the ID of a deleted task is not given out again. Two independent clones that have not exchanged changes can
 still allocate the same ID. Resolve such collisions before merging the plan.
 
 ### Optional Git installs
