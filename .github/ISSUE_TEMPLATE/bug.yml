@@ -1,0 +1,40 @@
+name: Bug
+description: A command did something other than what the docs say
+labels: [bug]
+body:
+  - type: textarea
+    id: did
+    attributes:
+      label: What you ran
+      description: The command, and the smallest plan that shows it. Leave out anything private.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What it did
+      description: The output or the error, as printed.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `npx agentic-roadmap --version` prints.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, and what `node --version` and `git --version` print.
+    validations:
+      required: true

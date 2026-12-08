@@ -1,0 +1,20 @@
+name: Request
+description: Something the tool should do, or do differently
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The situation, before any solution. Who is following the plan, and where it gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+      description: A command, a flag, a field in the YAML or in `--json`. Say if it would change what exists today.
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
