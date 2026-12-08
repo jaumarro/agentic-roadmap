@@ -193,6 +193,18 @@ describe('the viewer script’s live updates', () => {
     expect(window.document.querySelector('.node')?.classList.contains('started')).toBe(true);
   });
 
+  it('loads whole, fetching nothing, when the page was opened on a plan check refuses', () => {
+    const { window, sources, readFetches } = open(true);
+    let reloads = 0;
+    Object.defineProperty(window.location, 'reload', { value: () => (reloads += 1) });
+    window.document.documentElement.setAttribute('data-broken', 'true');
+
+    sources[0]?.emit('change');
+
+    expect(reloads).toBe(1);
+    expect(readFetches()).toBe(0);
+  });
+
   it('says it is offline when the server goes between its event and the fetch', async () => {
     const { window, sources } = open(true, '', 'unreachable');
 
