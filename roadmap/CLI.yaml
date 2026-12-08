@@ -41,6 +41,7 @@ tasks:
     requires: [COR.12]
     doneWhen: without --path-format, add still takes the lock and install-hook finds the repo
     lines: 10
+    commit: '9e621f7'
   - id: CLI.8
     title: Validate the plan without zod
     requires: [COR.5]
