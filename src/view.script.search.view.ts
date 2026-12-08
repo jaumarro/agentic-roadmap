@@ -97,6 +97,8 @@ function runSearch(viewer: Viewer): void {
     if (results !== null && target?.closest('.search') === null) results.hidden = true;
   });
 
+  document.addEventListener('roadmap:swap', renderResults);
+
   document.addEventListener('input', (event) => {
     if (event.target !== search) return;
     picked = 0;

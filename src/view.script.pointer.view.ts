@@ -150,6 +150,7 @@ function runPointer(viewer: Viewer): void {
   document.addEventListener('scroll', hideTip, true);
   document.addEventListener('click', hideTip);
   addEventListener('hashchange', settle);
+  document.addEventListener('roadmap:swap', settle);
   // In the capture phase, so an Escape that shuts a tooltip stops there and does not also shut the task.
   document.addEventListener(
     'keydown',
