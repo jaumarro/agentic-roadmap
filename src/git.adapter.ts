@@ -42,6 +42,43 @@ export function readKnownCommits(root: string, shas: string[]): Set<string> {
   }
 }
 
+function sumAdded(numstat: string): number {
+  // `<added>\t<deleted>\t<path>` per file, with `-` for a binary one.
+  const counts = numstat.split('\n').map((line) => Number(line.split('\t')[0]));
+  return counts.filter(Number.isInteger).reduce((sum, count) => sum + count, 0);
+}
+
+/**
+ * The lines each of `shas` added, by the sha as given, asked of one git process. A commit this repo lacks is left out,
+ * as is one with no diff of its own, as a merge.
+ */
+export function readAddedByCommit(root: string, shas: string[]): Map<string, number> {
+  const known = [...readKnownCommits(root, shas)];
+  if (known.length === 0) return new Map();
+  let log: string;
+  try {
+    log = execFileSync('git', ['log', '--no-walk=unsorted', '--numstat', '--format=%x00%H', '--stdin'], {
+      cwd: root,
+      encoding: 'utf8',
+      input: known.join('\n'),
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+  } catch {
+    return new Map();
+  }
+  const commits = log
+    .split('\0')
+    .map((entry) => ({ full: entry.split('\n')[0] ?? '', numstat: entry.split('\n').slice(1).join('\n').trim() }))
+    .filter((commit) => commit.numstat !== '');
+  return new Map(
+    known.flatMap((sha): [string, number][] => {
+      const commit = commits.find((each) => each.full.startsWith(sha));
+      return commit === undefined ? [] : [[sha, sumAdded(commit.numstat)]];
+    }),
+  );
+}
+
 /** The branch tasks start from: `configured`, else the remote's default branch, else main or master; null for none. */
 export function readBase(root: string, configured: string | undefined): string | null {
   if (configured !== undefined) return configured;

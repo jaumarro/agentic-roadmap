@@ -26,6 +26,7 @@ import {
   readKnownCommits,
   readBase,
   readLastWorkCommit,
+  readAddedByCommit,
   readAddedLines,
   readCommonDir,
   readInWorktrees,
@@ -39,6 +40,7 @@ import { installHook } from './hook.installer.ts';
 import { withLock } from './lock.adapter.ts';
 import { setFocus } from './focus.writer.ts';
 import { listFree, listInProgress } from './free.service.ts';
+import { measureEstimates } from './health.estimates.service.ts';
 import { measureHealth } from './health.service.ts';
 import { simulateSessions } from './health.sessions.service.ts';
 import { installMergeDriver, runMergeDriver } from './merge-driver.installer.ts';
@@ -229,18 +231,17 @@ function health(root: string, command: Command, out: Io['out']): number {
   }
   const roadmap = readSoundRoadmap(root);
   const measured = measureHealth(roadmap);
-  if (count !== undefined) {
-    const sessions = simulateSessions(roadmap, count);
-    out(command.json ? `${JSON.stringify({ ...measured, sessions }, null, 2)}\n` : renderHealth(measured, sessions));
-    return command.strict && measured.problems.length > 0 ? 1 : 0;
-  }
   if (command.against !== undefined) {
     const before = measureHealth(readRoadmapAt(root, command.against));
     const comparison = compareHealth(command.against, before, measured);
     out(command.json ? `${JSON.stringify(comparison, null, 2)}\n` : renderComparison(comparison));
     return command.strict && comparison.worse.length > 0 ? 1 : 0;
   }
-  out(command.json ? `${JSON.stringify(measured, null, 2)}\n` : renderHealth(measured));
+  const closing = roadmap.blocks.flatMap((block) => block.tasks.flatMap((task) => task.commit ?? []));
+  const estimates = measureEstimates(roadmap, readAddedByCommit(root, closing));
+  const sessions = count === undefined ? undefined : simulateSessions(roadmap, count);
+  const data = { ...measured, estimates, ...(sessions === undefined ? {} : { sessions }) };
+  out(command.json ? `${JSON.stringify(data, null, 2)}\n` : renderHealth(measured, sessions, estimates));
   return command.strict && measured.problems.length > 0 ? 1 : 0;
 }
 

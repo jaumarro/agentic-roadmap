@@ -1,4 +1,5 @@
 import { type Comparison, type Figure, FIGURES, listNewProblems } from './health.compare.service.ts';
+import type { Estimates } from './health.estimates.service.ts';
 import { describeHealthProblem, type Health, type HealthProblem } from './health.service.ts';
 import type { Simulation } from './health.sessions.service.ts';
 
@@ -74,12 +75,25 @@ function readSimulation(health: Health, simulation: Simulation | undefined): str
   return `  Sessions        ${describeSimulation(health, simulation)}\n`;
 }
 
+function readRatio(ratio: number | null): string {
+  return ratio === null ? 'nothing' : `${ratio.toFixed(1)}×`;
+}
+
+function readEstimates(estimates: Estimates | undefined): string {
+  if (estimates === undefined || estimates.ratio === null) return '';
+  const blocks = estimates.blocks.map((each) => `${each.block} ${readRatio(each.ratio)}`).join(' · ');
+  const closed = countTasks(estimates.tasks);
+  return `  Estimates       ${closed} closed added ${readRatio(estimates.ratio)} the lines estimated: ${blocks}\n`;
+}
+
 /**
  * The plan's health as a person reads it: its shape in a few figures, then what to fix first. With `simulation`, also
- * how long that many sessions take.
+ * how long that many sessions take; with `estimates`, how far the closed tasks fell from theirs.
  */
-export function renderHealth(health: Health, simulation?: Simulation): string {
-  if (health.tasksLeft === 0) return 'Everything is done: there is no plan left to measure.\n';
+export function renderHealth(health: Health, simulation?: Simulation, estimates?: Estimates): string {
+  if (health.tasksLeft === 0) {
+    return `Everything is done: there is no plan left to measure.\n${readEstimates(estimates)}`;
+  }
   const { criticalPath } = health;
   const chain = shortenChain(criticalPath.tasks);
   const left = countTasks(health.tasksLeft);
@@ -90,6 +104,7 @@ export function renderHealth(health: Health, simulation?: Simulation): string {
     `  Parallelism     ${health.parallelism.toFixed(1)} sessions busy on average (work left ÷ critical path)\n`,
     `  Width           ${health.width} tasks at most at once · ${health.readyNow} ready now\n`,
     readSimulation(health, simulation),
+    readEstimates(estimates),
     '\n',
     readSavings(health.savings),
     readProblems(health.problems),
