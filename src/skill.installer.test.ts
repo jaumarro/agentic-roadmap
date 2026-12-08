@@ -46,6 +46,12 @@ describe('install-skill', () => {
     },
   );
 
+  it('says when to offer the viewer, and that it never writes the plan', () => {
+    expect(SKILL).toContain('agentic-roadmap view --open');
+    expect(SKILL).toContain('Offer `view` when');
+    expect(SKILL).toMatch(/never writes\s+the plan/);
+  });
+
   it('covers taking, closing, adding and handing out tasks with the commands that do them', () => {
     for (const command of ['next', 'show', 'close', 'add', 'free', 'focus', 'check', 'health']) {
       expect(SKILL).toContain(`agentic-roadmap ${command}`);
