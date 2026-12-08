@@ -51,20 +51,26 @@ changed but Markdown could not be updated, repair the target and run `render` ra
 
 ### Query a plan
 
-| Command                                                           | Options and defaults                                                     |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `next [--json]`                                                   | Next available task, remaining candidates and known tasks in progress    |
-| `free [N] [--json]`                                               | Up to N available tasks; default 3; N must be positive                   |
-| `show <ID> [--json]`                                              | Task details, state, requirements and direct dependents                  |
-| `why <ID> [--json]`                                               | Unfinished requirements, expanded recursively                            |
-| `list [--block CODE] [--state STATE] [--by block\|wave] [--json]` | All tasks by default; block order unless `--by wave`                     |
-| `graph [--mermaid\|--json] [--all]`                               | Mermaid by default; pending tasks unless `--all`                         |
-| `status [--json]`                                                 | Completed and total task counts per block                                |
-| `check [--staged] [--json]`                                       | Validates dependencies, IDs, chapters, commits and configured Markdown   |
-| `health [--json] [--strict] [--against REF \| --sessions N]`      | Measures the plan; compares with a Git revision, or simulates N sessions |
+| Command                                                           | Options and defaults                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `next [--json]`                                                   | Next available task, remaining candidates and known tasks in progress      |
+| `free [N] [--json]`                                               | Up to N available tasks; default 3; N must be positive                     |
+| `show <ID> [--json]`                                              | Task details, state, requirements and direct dependents                    |
+| `why <ID> [--json]`                                               | Unfinished requirements, expanded recursively                              |
+| `list [--block CODE] [--state STATE] [--by block\|wave] [--json]` | All tasks by default; block order unless `--by wave`                       |
+| `graph [--mermaid\|--json] [--all]`                               | Mermaid by default; pending tasks unless `--all`                           |
+| `status [--json]`                                                 | Completed and total task counts per block                                  |
+| `check [--staged] [--json]`                                       | Validates dependencies, IDs, chapters, commits and configured Markdown     |
+| `health [--json] [--strict] [--against REF \| --sessions N]`      | Measures the plan; compares with a Git revision, or simulates N sessions   |
+| `view [--port N] [--open] [--html]`                               | Serves the plan as a page on 127.0.0.1; port 4747 or the next free to 4766 |
 
 States are `done`, `started`, `ready` or `waiting`. `list --by wave` omits done tasks and orders pending rows by track,
 wave and focus. Graph edges go from prerequisites to dependents. `--mermaid` and `--json` cannot be combined.
+
+`view` runs until Ctrl-C and reloads open pages when the plan or the branches change. It answers only requests that
+name the loopback host, and its policy lets the page run no script but its own. Every plan string is drawn as text.
+`--open` opens the system browser; `--html` prints one page that does not follow changes, and serves nothing, so that
+page carries no such policy.
 
 `next` and `free` are queries, not reservations. They omit tasks with known matching branches and unfocused parallel
 tracks. Read [collaboration](workflow.md#setup-and-collaboration) before using them across sessions or clones.
@@ -219,14 +225,14 @@ while 0.x, or a major release from 1.0. Consumers should allow unknown fields.
 
 ## What each command needs from git
 
-| Command                                | Without a git repo            | With one                                                          |
-| -------------------------------------- | ----------------------------- | ----------------------------------------------------------------- |
-| `next`, `free`, `list`, `show`, `why`  | works; no task shows started  | a local or fetched branch named after a task marks it started     |
-| `add`, `split`                         | works                         | ids also skip those on every branch and every worktree            |
-| `requires`                             | works                         | no difference                                                     |
-| `close`                                | refuses: commits are git's    | without `--commit`, takes the task's newest work commit (below)   |
-| `check`                                | every cited commit is missing | also checks every cited commit exists; `--staged` reads the index |
-| `install-hook`, `install-merge-driver` | refuses                       | writes the hook, or the driver into `.git/config`                 |
+| Command                                       | Without a git repo            | With one                                                          |
+| --------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- |
+| `next`, `free`, `list`, `show`, `why`, `view` | works; no task shows started  | a local or fetched branch named after a task marks it started     |
+| `add`, `split`                                | works                         | ids also skip those on every branch and every worktree            |
+| `requires`                                    | works                         | no difference                                                     |
+| `close`                                       | refuses: commits are git's    | without `--commit`, takes the task's newest work commit (below)   |
+| `check`                                       | every cited commit is missing | also checks every cited commit exists; `--staged` reads the index |
+| `install-hook`, `install-merge-driver`        | refuses                       | writes the hook, or the driver into `.git/config`                 |
 
 ## Close
 

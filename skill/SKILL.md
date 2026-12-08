@@ -158,6 +158,7 @@ Do not repeat the original write command.
 | What can run in parallel?             | `agentic-roadmap list --by wave --json`                 |
 | Show dependencies to the user         | `agentic-roadmap graph` (Mermaid), or `graph --json`    |
 | Include completed tasks in the graph  | `agentic-roadmap graph --all`                           |
+| Let the user browse the plan          | `agentic-roadmap view --open` (runs until stopped)      |
 | How far along is each block?          | `agentic-roadmap status --json`                         |
 | Did a plan change worsen the figures? | `agentic-roadmap health --against main --json`          |
 | How many sessions are worth running?  | `agentic-roadmap health --sessions 3 --json`            |

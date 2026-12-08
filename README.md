@@ -118,6 +118,7 @@ read structured results. See the [CLI reference](docs/cli.md).
 | Explain what blocks a task               | `why LOG.2`                       |
 | Find work for several sessions           | `free 3`                          |
 | See dependencies and parallel work       | `list --by wave` or `graph`       |
+| Browse the plan in a browser             | `view --open`                     |
 | Check the plan is valid                  | `check`                           |
 | Find large tasks and bottlenecks         | `health`                          |
 | Compare a plan change                    | `health --against main`           |
@@ -126,6 +127,9 @@ read structured results. See the [CLI reference](docs/cli.md).
 
 `check` finds invalid dependencies, cycles and missing commits. `health` uses task size estimates to measure the
 critical path and potential parallelism, and suggests where to split tasks or remove unnecessary dependencies.
+
+`view` serves the plan on this machine as a page: each block's tasks as dots in waves, the critical path, a board and a
+sortable table, with the command that moves each task on. It follows the plan and the branches as they change.
 
 ## Working in parallel
 
