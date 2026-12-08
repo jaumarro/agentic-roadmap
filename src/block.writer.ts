@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { isSeq, parseDocument, stringify } from 'yaml';
+import { renderDocument } from './block.layout.service.ts';
 import {
   BLOCK_CODE,
   InvalidPlan,
@@ -49,12 +50,13 @@ export function addBlock(
   const configName = `${ROADMAP_DIR}/${CONFIG_FILE}`;
   const config = join(root, configName);
   try {
-    const doc = parseDocument(readFileSync(config, 'utf8'));
+    const source = readFileSync(config, 'utf8');
+    const doc = parseDocument(source);
     const blocks = doc.get('blocks');
     if (!isSeq(blocks)) throw new RoadmapError(`${configName} has no blocks list to add to.`);
     blocks.items.push(doc.createNode(code));
     fitBlocksList(blocks);
-    writeInside(root, configName, doc.toString({ lineWidth: 0, flowCollectionPadding: false }));
+    writeInside(root, configName, renderDocument(doc, source));
   } catch (error) {
     rmSync(join(root, file));
     throw readWriteError(configName, error);

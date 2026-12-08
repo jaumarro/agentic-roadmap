@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMap, isSeq, parseDocument, Scalar } from 'yaml';
+import { renderDocument } from './block.layout.service.ts';
 import { readDoneIds, ROADMAP_DIR, RoadmapError, type Roadmap } from './roadmap.model.ts';
 import { readCode } from './roadmap.repository.ts';
 import { writeInside } from './safe-write.adapter.ts';
@@ -23,7 +24,8 @@ export function closeTask(root: string, roadmap: Roadmap, id: string, sha: strin
   const name = `${ROADMAP_DIR}/${block.code}.yaml`;
   const path = join(root, name);
   try {
-    const doc = parseDocument(readFileSync(path, 'utf8'));
+    const source = readFileSync(path, 'utf8');
+    const doc = parseDocument(source);
     const tasks = doc.get('tasks');
     const node = isSeq(tasks) ? tasks.items.find((item) => isMap(item) && item.get('id') === id) : undefined;
     if (!isMap(node)) throw new RoadmapError(`${id} could not be found in ${name}.`);
@@ -31,7 +33,7 @@ export function closeTask(root: string, roadmap: Roadmap, id: string, sha: strin
     const commit = new Scalar(sha);
     commit.type = Scalar.QUOTE_SINGLE;
     node.set('commit', commit);
-    writeInside(root, name, doc.toString({ lineWidth: 0, flowCollectionPadding: false }));
+    writeInside(root, name, renderDocument(doc, source));
   } catch (error) {
     if (error instanceof RoadmapError) throw error;
     throw new RoadmapError(`Could not write ${name}: ${readCode(error)}.`);

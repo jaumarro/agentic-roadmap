@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseDocument } from 'yaml';
+import { renderDocument } from './block.layout.service.ts';
 import { describeProblems } from './check.service.ts';
 import { CONFIG_FILE, ROADMAP_DIR, RoadmapError, type Roadmap } from './roadmap.model.ts';
 import { readCode } from './roadmap.repository.ts';
@@ -17,7 +18,8 @@ export function setFocus(root: string, roadmap: Roadmap, focus: string[]): void 
   const name = `${ROADMAP_DIR}/${CONFIG_FILE}`;
   const path = join(root, name);
   try {
-    const doc = parseDocument(readFileSync(path, 'utf8'));
+    const source = readFileSync(path, 'utf8');
+    const doc = parseDocument(source);
     if (focus.length === 0) {
       doc.delete('focus');
     } else {
@@ -25,7 +27,7 @@ export function setFocus(root: string, roadmap: Roadmap, focus: string[]): void 
       node.flow = true;
       doc.set('focus', node);
     }
-    writeInside(root, name, doc.toString({ lineWidth: 0, flowCollectionPadding: false }));
+    writeInside(root, name, renderDocument(doc, source));
   } catch (error) {
     if (error instanceof RoadmapError) throw error;
     throw new RoadmapError(`Could not write ${name}: ${readCode(error)}.`);

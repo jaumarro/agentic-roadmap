@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Document, isMap, isSeq, type Node, parseDocument, YAMLSeq } from 'yaml';
 import { putBack } from './block.edit.writer.ts';
+import { renderDocument } from './block.layout.service.ts';
 import { describeProblems } from './check.service.ts';
 import { InvalidPlan, readTask, ROADMAP_DIR, RoadmapError, type Roadmap, type Task } from './roadmap.model.ts';
 import { readCode } from './roadmap.repository.ts';
@@ -63,12 +64,13 @@ export function appendTask(root: string, code: string, id: string, task: NewTask
   const name = `${ROADMAP_DIR}/${code}.yaml`;
   const path = join(root, name);
   try {
-    const doc = parseDocument(readFileSync(path, 'utf8'));
+    const source = readFileSync(path, 'utf8');
+    const doc = parseDocument(source);
     const tasks = doc.get('tasks');
     if (!isSeq(tasks)) throw new RoadmapError(`${name} has no task list to add to.`);
     tasks.flow = false;
     tasks.items.push(createTaskNode(doc, id, task));
-    writeInside(root, name, doc.toString({ lineWidth: 0, flowCollectionPadding: false }));
+    writeInside(root, name, renderDocument(doc, source));
   } catch (error) {
     if (error instanceof RoadmapError) throw error;
     throw new RoadmapError(`Could not write ${name}: ${readCode(error)}.`);

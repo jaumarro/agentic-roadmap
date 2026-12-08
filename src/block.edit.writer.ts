@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Document, isMap, isScalar, isSeq, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml';
+import { renderDocument } from './block.layout.service.ts';
 import { ROADMAP_DIR, RoadmapError } from './roadmap.model.ts';
 import { readCode } from './roadmap.repository.ts';
 import { writeInside } from './safe-write.adapter.ts';
@@ -94,7 +95,7 @@ export function editBlocks(root: string, codes: string[], edit: (blocks: Map<str
     for (const { code, text, open } of opened) {
       const name = readName(code);
       originals.set(name, text);
-      writeBlock(root, name, open.doc.toString({ lineWidth: 0, flowCollectionPadding: false }));
+      writeBlock(root, name, renderDocument(open.doc, text));
     }
   } catch (error) {
     const stuck = [...originals].filter(([name, text]) => !putBack(root, name, text)).map(([name]) => name);
