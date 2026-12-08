@@ -61,6 +61,12 @@ function readMs(name: string): number {
   return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
 }
 
+/** Marks a button that stays chosen as on or off, for the eye and for a screen reader alike. */
+function press(button: Element, on: boolean): void {
+  button.classList.toggle('on', on);
+  button.setAttribute('aria-pressed', String(on));
+}
+
 function filterTable(wrap: Element): void {
   const state = wrap.querySelector<HTMLElement>('[data-filter].on')?.dataset['filter'] ?? 'all';
   const critical = wrap.querySelector('[data-filter-critical].on') !== null;
@@ -77,8 +83,12 @@ function sortTable(header: HTMLElement): void {
   const key = header.dataset['sort'];
   if (table === null || body === null || body === undefined || key === undefined) return;
   const descending = header.classList.contains('asc');
-  for (const each of all('th', table)) each.classList.remove('asc', 'desc');
+  for (const each of all('th', table)) {
+    each.classList.remove('asc', 'desc');
+    each.removeAttribute('aria-sort');
+  }
   header.classList.add(descending ? 'desc' : 'asc');
+  header.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
   const read = (row: HTMLElement): string => row.dataset[`k${key[0]?.toUpperCase() ?? ''}${key.slice(1)}`] ?? '';
   const numeric = key !== 'id' && key !== 'title';
   const rows = all<HTMLElement>('tr', body).toSorted((a, b) => {
@@ -183,14 +193,12 @@ function runViewer(): Viewer {
     // A block's page has no graph of blocks, so the choice made on the plan falls back to the tasks left there.
     const mode = views.some((view) => view.dataset['g'] === chosen) ? chosen : 'tasks';
     for (const view of views) view.classList.toggle('on', view.dataset['g'] === mode);
-    for (const button of all<HTMLElement>('.seg [data-g]', page))
-      button.classList.toggle('on', button.dataset['g'] === mode);
+    for (const button of all<HTMLElement>('.seg [data-g]', page)) press(button, button.dataset['g'] === mode);
   };
   const applyLines = (): void => {
     const lines = store.read('lines') ?? 'free';
     root.dataset['lines'] = lines;
-    for (const button of all<HTMLElement>('button[data-lines]'))
-      button.classList.toggle('on', button.dataset['lines'] === lines);
+    for (const button of all<HTMLElement>('button[data-lines]')) press(button, button.dataset['lines'] === lines);
   };
   const apply = (): void => {
     const route = readRoute();
@@ -236,8 +244,8 @@ function runViewer(): Viewer {
     const wrap = filter?.closest('.tablewrap');
     if (filter !== null && wrap !== null && wrap !== undefined) {
       if (filter.dataset['filter'] !== undefined)
-        for (const chip of all('[data-filter]', wrap)) chip.classList.toggle('on', chip === filter);
-      else filter.classList.toggle('on');
+        for (const chip of all('[data-filter]', wrap)) press(chip, chip === filter);
+      else press(filter, !filter.classList.contains('on'));
       return filterTable(wrap);
     }
     const header = target.closest<HTMLElement>('th[data-sort]');
@@ -296,6 +304,7 @@ export const CORE_FUNCTIONS = [
   select,
   readIndex,
   readMs,
+  press,
   filterTable,
   sortTable,
   runViewer,

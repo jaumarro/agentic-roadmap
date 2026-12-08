@@ -44,8 +44,8 @@ function renderTop(view: View, meta: PageMeta): string {
     ? '<span class="live" data-tip-text="Follows the plan and the branches as they change.">live</span>'
     : '';
   return `<header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${renderProgress(view.counts)}${live}<span class="sp"></span>
-<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a task or block" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
-<button class="icon" id="theme" aria-label="Switch light and dark" data-tip-text="Light or dark (T)">◐</button></header><div id="results" class="results" hidden></div>`;
+<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Find a task or block" placeholder="Find a task or block" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<button class="icon" id="theme" aria-label="Switch light and dark" data-tip-text="Light or dark (T)">◐</button></header><div id="results" class="results" role="group" aria-label="Search results" hidden></div>`;
 }
 
 function renderBlockRow(block: ViewBlock): string {
@@ -78,7 +78,7 @@ function renderSide(view: View): string {
       ? ''
       : `<div class="focus" data-tip-text="From roadmap.yaml: next hands out these first, in this order."><span class="star">★</span> focus · ${view.focus.map(escape).join(' ')}</div>`;
   const all = view.counts;
-  return `<nav class="side" aria-label="Blocks"><input class="fil" id="filter" placeholder="Filter blocks" autocomplete="off" spellcheck="false">
+  return `<nav class="side" aria-label="Blocks"><input class="fil" id="filter" aria-label="Filter blocks" placeholder="Filter blocks" autocomplete="off" spellcheck="false">
 <a class="blk whole" href="#/plan" data-nav="plan"><code>ALL</code><span class="bn">Whole plan</span><small>${all.done}/${countTasks(all)}</small><span class="mini"><b style="width:${readShare(all)}%"></b></span></a>
 <a class="blk" href="#/board" data-nav="board"><code>▦</code><span class="bn">Board</span><small>${all.ready}·${all.started}·${all.waiting}</small></a>
 ${sections.join('')}${folded}<span class="sp"></span>${focus}</nav>`;
@@ -163,8 +163,8 @@ function renderPlan(view: View): string {
   return `<section class="page" data-route="plan"><div class="hd"><div><div class="eyebrow">Roadmap</div><h1>Whole plan</h1></div>${renderCounts(view.counts)}</div>
 ${renderNow(byId.get(view.free[0] ?? ''), nothingFree)}
 ${renderTabs('plan', `${note}${LINES}${seg}`)}
-<div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(tasksGraph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div><div class="gview" data-g="blocks">${renderGraphPane(renderBlockGraph(view))}</div>${renderLegend()}</div>
-<div class="tabpane" data-pane="tasks">${renderTable(view.tasks, view)}</div></section>`;
+<div class="tabpane" role="tabpanel" aria-label="Tree" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(tasksGraph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div><div class="gview" data-g="blocks">${renderGraphPane(renderBlockGraph(view))}</div>${renderLegend()}</div>
+<div class="tabpane" role="tabpanel" aria-label="Tasks" data-pane="tasks">${renderTable(view.tasks, view)}</div></section>`;
 }
 
 function renderBlockPage(view: View, block: ViewBlock): string {
@@ -211,8 +211,8 @@ function renderBlockPage(view: View, block: ViewBlock): string {
   return `<section class="page" data-route="block/${escape(block.code)}"><div class="hd"><div><div class="eyebrow">${escape(chapter)}</div><h1><code>${escape(block.code)}</code>${escape(block.name)}${renderStar(block.focus)}</h1></div>${renderCounts(block.counts)}</div>
 ${intro}${waitsLine}${next}
 ${renderTabs(`block/${escape(block.code)}`, `${LINES}${seg}`)}
-<div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(graph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div>${renderLegend()}</div>
-<div class="tabpane" data-pane="tasks">${renderTable(own, view)}</div></section>`;
+<div class="tabpane" role="tabpanel" aria-label="Tree" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(graph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div>${renderLegend()}</div>
+<div class="tabpane" role="tabpanel" aria-label="Tasks" data-pane="tasks">${renderTable(own, view)}</div></section>`;
 }
 
 function renderBoardPage(view: View): string {
