@@ -39,6 +39,7 @@ tasks:
     title: Drop a task from the plan with a command
     doneWhen: drop <ID> removes a task nothing requires and that is not done, refuses the rest with the reason, and docs and skill describe it
     lines: 50
+    commit: 'a0067f2'
   - id: OSS.9
     title: Show estimates on the viewer's Health page
     doneWhen: the Health page gives the plan's ratio and each block's, as health prints them, and says so when there is none
