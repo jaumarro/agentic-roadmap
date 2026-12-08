@@ -1,4 +1,18 @@
-# agentic-roadmap
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jaumarro/agentic-roadmap/main/docs/assets/mark-dark.svg">
+    <img src="https://raw.githubusercontent.com/jaumarro/agentic-roadmap/main/docs/assets/mark.svg" alt="" width="88" height="88">
+  </picture>
+</p>
+
+<h1 align="center">agentic-roadmap</h1>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/agentic-roadmap"><img src="https://img.shields.io/npm/v/agentic-roadmap" alt="The version on npm"></a>
+  <a href="https://github.com/jaumarro/agentic-roadmap/actions/workflows/ci.yml"><img src="https://github.com/jaumarro/agentic-roadmap/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <img src="https://img.shields.io/node/v/agentic-roadmap" alt="The Node versions it runs on">
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/agentic-roadmap" alt="The license"></a>
+</p>
 
 A plan in your repo that people and coding agents can follow together. Ask what to work on next, see what each task
 needs, and record the commit that finished it.
