@@ -26,6 +26,7 @@ tasks:
     title: Run the packed viewer in CI and check its script parses
     doneWhen: the tarball job runs view --html, and a test fails when the inlined script is not valid JavaScript as built
     lines: 25
+    commit: '7900241'
   - id: OSS.7
     title: Run the tests on Windows and macOS, and fix what fails
     requires: [OSS.6]
