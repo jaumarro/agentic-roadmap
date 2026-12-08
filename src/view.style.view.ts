@@ -57,6 +57,7 @@ kbd{font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5p
 .blk.on{background:var(--sel)}
 .blk.whole .bn{font-weight:600}
 .blk code{font-size:11px;color:var(--muted);font-weight:600}
+.ic{flex:none;vertical-align:-2px}
 .blk .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .blk small{font:500 11px var(--mono);color:var(--muted)}
 .mini{grid-column:2/4;height:3px;border-radius:3px;background:var(--line);overflow:hidden;display:block}.mini b{display:block;height:100%;border-radius:3px;background:var(--done);transition:width var(--t-state) var(--ease-out)}

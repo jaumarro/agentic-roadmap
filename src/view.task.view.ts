@@ -1,6 +1,7 @@
 import { readBranchName } from './next.service.ts';
 import { weigh } from './roadmap.analysis.service.ts';
 import type { TaskState } from './state.service.ts';
+import { renderIcon } from './view.icons.view.ts';
 import {
   escape,
   readLook,
@@ -13,6 +14,8 @@ import {
 } from './view.markup.view.ts';
 import type { View, ViewTask } from './view.service.ts';
 
+const BRANCH = renderIcon('branch', 12);
+const RISK = renderIcon('risk', 12);
 const CRITICAL_TIP = 'On the critical path: slack 0, so any delay here pushes back the end of the plan.';
 
 function renderCritical(task: ViewTask): string {
@@ -21,7 +24,7 @@ function renderCritical(task: ViewTask): string {
 
 function renderRisky(task: ViewTask): string {
   if (!task.risky) return '';
-  return '<span class="tag t-risky" data-tip-text="Marked risky in the plan: it gets a full review, and next takes it last.">⚠ risky</span>';
+  return `<span class="tag t-risky" data-tip-text="Marked risky in the plan: it gets a full review, and next takes it last.">${RISK} risky</span>`;
 }
 
 function readSlack(task: ViewTask): string {
@@ -59,7 +62,8 @@ function renderStart(task: ViewTask): string {
 
 function renderWhere(task: ViewTask): string {
   const branches = task.branches.map(
-    (branch) => `<div class="fact wide"><small>Branch</small><span class="t-started">⑂ ${escape(branch)}</span></div>`,
+    (branch) =>
+      `<div class="fact wide"><small>Branch</small><span class="t-started">${BRANCH} ${escape(branch)}</span></div>`,
   );
   const commit =
     task.commit === null
@@ -100,7 +104,9 @@ export function renderTip(task: ViewTask, view: View): string {
     waiting.length === 0
       ? ''
       : `<div class="deps">waits on ${waiting.map((id) => renderPill(id, byId)).join('')}</div>`;
-  const branches = task.branches.map((branch) => `<div class="deps t-started">⑂ ${escape(branch)}</div>`).join('');
+  const branches = task.branches
+    .map((branch) => `<div class="deps t-started">${BRANCH} ${escape(branch)}</div>`)
+    .join('');
   const commit = task.commit === null ? '' : `<div class="deps">closed by <b>${escape(task.commit)}</b></div>`;
   const unblocks = task.unblocks.length === 0 ? '' : `<span class="ftr">unblocks ${task.unblocks.length}</span>`;
   return `<template id="tip:${escape(task.id)}"><div class="h">${renderGlyph(task.state, task.next)}${escape(task.id)}<span class="r">${renderChip(task.state, task.next)}${renderCritical(task)}</span></div>
@@ -128,7 +134,7 @@ export function renderTable(tasks: ViewTask[], view: View): string {
   const names = new Map(view.blocks.map((block) => [block.code, block.name]));
   const rows = tasks.map((task) => {
     const where = task.branches[0] ?? task.commit ?? '';
-    const risky = task.risky ? ' <span class="t-risky">⚠</span>' : '';
+    const risky = task.risky ? ` <span class="t-risky">${RISK}</span>` : '';
     const slack = task.critical ? '<b class="crit">0</b>' : readSlack(task);
     return `<tr data-task="${escape(task.id)}" data-state="${task.state}" data-critical="${task.critical}" data-k-id="${escape(task.id)}" data-k-title="${escape(task.title.toLowerCase())}" data-k-state="${ORDER[task.state]}" data-k-wave="${task.wave ?? 99}" data-k-slack="${task.slack ?? 99999}" data-k-size="${weigh(task)}" tabindex="0"><td><code>${escape(task.id)}</code></td><td class="ttl">${escape(task.title)}${risky}${renderStar(task.focus)}</td><td class="m">${escape(names.get(task.block) ?? task.block)}</td><td>${renderChip(task.state, task.next)}</td><td class="m">${readWave(task)}</td><td class="m">${slack}</td><td class="m">${renderSize(task.lines)}</td><td class="m">${task.requires.map(escape).join(' ')}</td><td class="m">${escape(where)}</td></tr>`;
   });
@@ -154,9 +160,9 @@ export function renderTable(tasks: ViewTask[], view: View): string {
 const DONE_SHOWN = 12;
 
 function renderCard(task: ViewTask): string {
-  const branch = task.branches.map((each) => `<span class="br">⑂ ${escape(each)}</span>`).join('');
+  const branch = task.branches.map((each) => `<span class="br">${BRANCH} ${escape(each)}</span>`).join('');
   const critical = task.critical ? '<span class="crit-dot" data-tip-text="On the critical path.">critical</span>' : '';
-  const risky = task.risky ? '<span class="t-risky">⚠</span>' : '';
+  const risky = task.risky ? `<span class="t-risky">${RISK}</span>` : '';
   return `<button class="bc${readModifier('is-next', task.next)}" data-task="${escape(task.id)}" data-state="${task.state}"><span class="r">${renderGlyph(task.state, task.next)}<code>${escape(task.id)}</code>${renderStar(task.focus)}${critical}${risky}</span><span class="tt">${escape(task.title)}</span>${branch}</button>`;
 }
 
