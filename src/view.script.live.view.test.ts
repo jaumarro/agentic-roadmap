@@ -10,8 +10,12 @@ function renderPage(state: string, second = 'ready'): string {
     { kind: 'task', id: 'LOG.2', title: 'Rotate the logs', state: second },
   ];
   return `<span class="live">live</span><a class="alerts">${state}</a><label class="search"><input id="search"></label><div id="results" hidden></div>
-<nav class="side"><input id="filter"><a data-filter-text="log logging">LOG, ${state}</a></nav>
-<main id="main"><section class="page" data-route="plan"><i class="node ${state}" data-task="LOG.1"></i><i class="pile" data-pile="LOG"></i></section></main>
+<nav class="side"><input id="filter"><a data-filter-text="log logging">LOG, ${state}</a><details class="fold"><summary>done</summary></details></nav>
+<main id="main"><section class="page" data-route="plan"><i class="node ${state}" data-task="LOG.1"></i><i class="pile" data-pile="LOG"></i>
+<div class="canvas"><svg class="tgraph" data-graph="plan" data-width="200" data-height="100"></svg></div>
+<div class="tablewrap"><button data-filter="all" class="on"></button><button data-filter="ready"></button>
+<table><thead><tr><th data-sort="id"></th></tr></thead><tbody>
+<tr id="r1" data-state="${state}" data-k-id="LOG.1"></tr><tr id="r2" data-state="ready" data-k-id="LOG.2"></tr></tbody></table></div></section></main>
 <aside id="panel" hidden></aside><div id="toast" hidden></div><div id="tip" hidden></div>
 <div id="templates" hidden><template id="panel:LOG.1"><h2>Log one, ${state}</h2></template><template id="tip:LOG.1"><b>tip</b></template></div>
 <script type="application/json" id="index">${JSON.stringify(index)}</script>`;
@@ -133,6 +137,33 @@ describe('the viewer script’s live updates', () => {
     await waitForSwap(window);
 
     expect(window.document.querySelector('#toast')?.textContent).toBe('2 tasks changed');
+  });
+
+  it('keeps how the reader left the page: the table’s filter and sort, the graph’s zoom and the open fold', async () => {
+    const { window, sources } = open(true);
+    const { document } = window;
+    const click = (selector: string): void => {
+      document.querySelector(selector)?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    };
+    const wheel = new window.WheelEvent('wheel', { deltaY: -1, bubbles: true, cancelable: true });
+    Object.defineProperty(wheel, 'ctrlKey', { value: true });
+    click('[data-filter="ready"]');
+    click('[data-sort="id"]');
+    click('[data-sort="id"]');
+    document.querySelector('svg.tgraph')?.dispatchEvent(wheel);
+    document.querySelector('details.fold')?.setAttribute('open', '');
+
+    sources[0]?.emit('change');
+    await waitForSwap(window);
+
+    expect(document.querySelector('[data-filter="ready"]')?.classList.contains('on')).toBe(true);
+    expect([...document.querySelectorAll('tbody tr')].map((row) => [row.id, row.hasAttribute('hidden')])).toEqual([
+      ['r2', false],
+      ['r1', true],
+    ]);
+    expect(document.querySelector('[data-sort="id"]')?.getAttribute('aria-sort')).toBe('descending');
+    expect(Number(document.querySelector('svg.tgraph')?.getAttribute('width'))).toBeCloseTo(220);
+    expect(document.querySelector('details.fold')?.hasAttribute('open')).toBe(true);
   });
 
   it('keeps the block filter and what it hides, and shuts an open tooltip', async () => {
