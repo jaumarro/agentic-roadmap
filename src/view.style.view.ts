@@ -104,9 +104,11 @@ main{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
 .tab{padding:8px 12px;font-size:13.5px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color var(--t-hover),border-color var(--t-hover)}
 .tab:hover{color:var(--ink)}
 .tab.on{color:var(--ink);border-color:var(--ink)}
-.tools{margin-left:auto;display:flex;gap:12px;padding-bottom:6px;align-items:center}
+.tab{white-space:nowrap}
+.tools{margin-left:auto;display:flex;gap:12px;padding-bottom:6px;align-items:center;min-width:0}
 .tools[hidden]{display:none}
-.note{font-size:12px;color:var(--muted)}
+.tools .seg{flex:none}.seg button{white-space:nowrap}
+.note{font-size:12px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12.5px}
 .seg button{padding:4px 10px;color:var(--muted);transition:background var(--t-hover),color var(--t-hover)}
 .seg button:hover{color:var(--ink)}
