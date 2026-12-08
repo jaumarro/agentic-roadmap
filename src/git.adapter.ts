@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { type Commit, cutAtOtherClose, pickWorkCommit } from './commit.policy.ts';
 
 /** git's output in `root`, trimmed; null when git fails, as outside a repo. */
@@ -112,7 +112,17 @@ export function readOnBranches(root: string, path: string, branches: string[]): 
 
 /** The folder every worktree of `root`'s repo shares; null outside a repo. */
 export function readCommonDir(root: string): string | null {
-  return git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  return readGitPath(root, ['--git-common-dir']);
+}
+
+/**
+ * A path `git rev-parse` answers with, made absolute. Asked from the top of the repo and resolved there, not with
+ * `--path-format`, which git before 2.31 lacks; from a subfolder those gits answer relative to the wrong place.
+ */
+function readGitPath(root: string, args: string[]): string | null {
+  const top = git(root, ['rev-parse', '--show-toplevel']);
+  const path = top === null ? null : git(top, ['rev-parse', ...args]);
+  return top === null || path === null ? null : resolve(top, path);
 }
 
 /**
@@ -157,7 +167,7 @@ export function readStaged(root: string, path: string): string | null {
 /** Where `root` sits from the top of its repo, and the folder git runs hooks from; null outside a repo. */
 export function readRepoPaths(root: string): { prefix: string; hooks: string; top: string } | null {
   const prefix = git(root, ['rev-parse', '--show-prefix']);
-  const hooks = git(root, ['rev-parse', '--path-format=absolute', '--git-path', 'hooks']);
+  const hooks = readGitPath(root, ['--git-path', 'hooks']);
   const top = git(root, ['rev-parse', '--show-toplevel']);
   return prefix === null || hooks === null || top === null ? null : { prefix, hooks, top };
 }
