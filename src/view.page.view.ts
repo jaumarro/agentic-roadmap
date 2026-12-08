@@ -1,5 +1,6 @@
 import type { TaskState } from './state.service.ts';
 import { renderBlockGraph, renderTaskGraph } from './view.graph.view.ts';
+import { renderIcon } from './view.icons.view.ts';
 import type { Lane } from './view.layout.service.ts';
 import {
   countTasks,
@@ -44,22 +45,14 @@ function renderTop(view: View, meta: PageMeta): string {
     ? '<span class="live" data-tip-text="Follows the plan and the branches as they change.">live</span>'
     : '';
   return `<header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${renderProgress(view.counts)}${live}<span class="sp"></span>
-<label class="search">${SEARCH_MARK}<input id="search" type="search" aria-label="Find a task or block" placeholder="Find a task or block" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
-<button class="icon" id="theme" aria-label="Switch light and dark" data-tip-text="Light or dark (T)">◐</button></header><div id="results" class="results" role="group" aria-label="Search results" hidden></div>`;
+<label class="search">${renderIcon('search', 15)}<input id="search" type="search" aria-label="Find a task or block" placeholder="Find a task or block" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<button class="icon" id="theme" aria-label="Switch light and dark" data-tip-text="Light or dark (T)">${renderIcon('theme', 16)}</button></header><div id="results" class="results" role="group" aria-label="Search results" hidden></div>`;
 }
 
 function renderBlockRow(block: ViewBlock): string {
   const filterText = `${block.code} ${block.name}`.toLowerCase();
   return `<a class="blk" href="#/block/${escape(block.code)}" data-nav="block/${escape(block.code)}" data-filter-text="${escape(filterText)}"><code>${escape(block.code)}</code><span class="bn">${escape(block.name)}${renderStar(block.focus)}</span><small>${block.counts.done}/${countTasks(block.counts)}</small><span class="mini"><b style="width:${readShare(block.counts)}%"></b></span></a>`;
 }
-
-// Drawn, like the board's mark below: the fonts' own signs for these come out a few pixels wide.
-const SEARCH_MARK =
-  '<svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3.5 3.5"/></svg>';
-
-// The board as three columns of cards, drawn: the font's own grid sign is a grey blot at this size.
-const BOARD_MARK =
-  '<svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor" aria-hidden="true"><rect width="4" height="12" rx="1"/><rect x="5.5" width="4" height="7" rx="1"/><rect x="11" width="4" height="9.5" rx="1"/></svg>';
 
 function renderSide(view: View): string {
   const open = view.blocks.filter((block) => !isFinished(block.counts));
@@ -88,7 +81,7 @@ function renderSide(view: View): string {
   const all = view.counts;
   return `<nav class="side" aria-label="Blocks"><input class="fil" id="filter" aria-label="Filter blocks" placeholder="Filter blocks" autocomplete="off" spellcheck="false">
 <a class="blk whole" href="#/plan" data-nav="plan"><code>ALL</code><span class="bn">Whole plan</span><small>${all.done}/${countTasks(all)}</small><span class="mini"><b style="width:${readShare(all)}%"></b></span></a>
-<a class="blk" href="#/board" data-nav="board"><code>${BOARD_MARK}</code><span class="bn">Board</span><small>${all.ready}·${all.started}·${all.waiting}</small></a>
+<a class="blk" href="#/board" data-nav="board"><code>${renderIcon('board')}</code><span class="bn">Board</span><small>${all.ready}·${all.started}·${all.waiting}</small></a>
 ${sections.join('')}${folded}<span class="sp"></span>${focus}</nav>`;
 }
 
