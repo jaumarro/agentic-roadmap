@@ -58,6 +58,10 @@ kbd{font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5p
 .blk.whole .bn{font-weight:600}
 .blk code{font-size:11px;color:var(--muted);font-weight:600}
 .ic{flex:none;vertical-align:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-48px;z-index:50;padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 13px var(--sans)}
+.skip:focus{top:8px}
+main:focus,.panel:focus{outline:none}
 .blk .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .blk small{font:500 11px var(--mono);color:var(--muted)}
 .mini{grid-column:2/4;height:3px;border-radius:3px;background:var(--line);overflow:hidden;display:block}.mini b{display:block;height:100%;border-radius:3px;background:var(--done);transition:width var(--t-state) var(--ease-out)}
