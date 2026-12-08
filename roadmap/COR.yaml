@@ -45,6 +45,7 @@ tasks:
     requires: [COR.4]
     doneWhen: add looks at remote branches too, and past the highest number ever used in the block's git history; a task deleted from the tip keeps its id from coming back
     lines: 20
+    commit: '04097a9'
   - id: COR.9
     title: Close a task with the newest work commit on its own branch
     requires: [COR.3]
