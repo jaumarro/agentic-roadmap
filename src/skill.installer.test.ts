@@ -38,9 +38,13 @@ describe('install-skill', () => {
     expect(readFileSync(join(root, INSTALLED), 'utf8')).toBe(SKILL);
   });
 
-  it('always names the command in full, as `npx roadmap` can fetch an unrelated package', () => {
-    expect(SKILL.split('\n').filter((line) => /(^|`)roadmap [a-z<]/.test(line))).toEqual([]);
-  });
+  it.each(['skill/SKILL.md', 'README.md', 'docs/cli.md', 'docs/workflow.md', 'docs/format.md', 'docs/api.md'])(
+    'always names the command in full in %s, as `npx roadmap` can fetch an unrelated package',
+    (path) => {
+      const lines = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').split('\n');
+      expect(lines.filter((line) => /(^|`|exec |npx |\$ )roadmap [a-z<]/.test(line))).toEqual([]);
+    },
+  );
 
   it('covers taking, closing, adding and handing out tasks with the commands that do them', () => {
     for (const command of ['next', 'show', 'close', 'add', 'free', 'focus', 'check', 'health']) {
