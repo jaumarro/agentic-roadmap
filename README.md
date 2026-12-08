@@ -186,6 +186,7 @@ you want to read, review and keep sound while several sessions build it.
 - [Library API](docs/api.md): read and analyze a plan from TypeScript or JavaScript.
 - [Agent skill](skill/SKILL.md): the instructions installed for coding agents.
 - [Changelog](CHANGELOG.md) and [releasing](docs/releasing.md).
+- [Contributing](CONTRIBUTING.md): set up, the checks, where code goes and how a change is reviewed.
 
 ## License
 
