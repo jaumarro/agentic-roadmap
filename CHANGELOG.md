@@ -22,6 +22,8 @@ version may break the YAML, a command or its `--json` output, and a patch never 
 - `health`'s Width line and `add --from` count one task as "1 task".
 - `drop <ID>` removes a task left to do from the plan; it refuses a done task, one other tasks require, naming them,
   and one the focus names.
+- `view`'s Health page gives the estimates `health` prints: the plan's ratio of lines added over lines estimated and
+  each block's, or one line saying there is nothing to compare.
 
 ## 0.7.1
 
