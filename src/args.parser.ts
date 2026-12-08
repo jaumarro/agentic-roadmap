@@ -48,6 +48,8 @@ Commands:
                              when and size given, comes after it and requires it; what waited on the task now waits
                              on the second part; --keep says what the first part keeps, its size less the second's
                              unless told
+  drop <ID>                  remove a task left to do that nothing requires; a done one, one another task requires
+                             and one the focus names are refused, with the reason
   install-hook               a pre-commit hook that runs check --staged when a commit touches the plan
   install-merge-driver       make git merge roadmap/*.yaml task by task, so parallel adds and closes merge cleanly
   install-skill              copy the agents' workflow into .claude/skills, next to roadmap/; again to update it
@@ -142,6 +144,7 @@ const ARITY: Record<string, number> = {
   'add-block': 2,
   requires: 1,
   split: 2,
+  drop: 1,
   'install-hook': 0,
   'install-merge-driver': 0,
   'install-skill': 0,

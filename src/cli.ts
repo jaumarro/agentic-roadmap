@@ -18,6 +18,7 @@ import {
 import { countTasks, renderComparison, renderDelta, renderHealth } from './health.view.ts';
 import { compareHealth } from './health.compare.service.ts';
 import { closeTask } from './task.close.writer.ts';
+import { dropTask } from './task.drop.writer.ts';
 import { changeRequires } from './task.requires.writer.ts';
 import { splitTask } from './task.split.writer.ts';
 import {
@@ -218,6 +219,17 @@ function split(root: string, command: Command, out: Io['out']): void {
   out(`Split ${id}: it keeps ${kept}, and ${secondId} · ${part.title}, after it, is ${readSize(part.lines)}.\n`);
   if (done.moved.length > 0) out(`What waited on ${id} now waits on ${secondId}: ${done.moved.join(', ')}.\n`);
   out(`Review ${id}'s «Done when» in ${ROADMAP_DIR}/${code}.yaml, then commit it as «docs: plan ${id}».\n`);
+  out(renderDelta(compareHealth('before', measureHealth(roadmap), measureHealth(after))));
+}
+
+/** Removes a task left to do that nothing requires; the plan is checked without it before anything is written. */
+function drop(root: string, command: Command, out: Io['out']): void {
+  const id = readTaskId(command);
+  const roadmap = readSoundRoadmap(root);
+  const { task, block } = dropTask(root, roadmap, id);
+  const after = readRoadmap(root);
+  syncAfterChange(root, after, `Dropped ${id}.`);
+  out(`Dropped ${id} · ${task.title} from ${ROADMAP_DIR}/${block}.yaml. Commit it as «docs: drop ${id}».\n`);
   out(renderDelta(compareHealth('before', measureHealth(roadmap), measureHealth(after))));
 }
 
@@ -618,6 +630,11 @@ export function run(args: string[], io: Io): number {
       case 'split': {
         const at = root();
         withPlanLock(at, () => split(at, command, io.out));
+        return 0;
+      }
+      case 'drop': {
+        const at = root();
+        withPlanLock(at, () => drop(at, command, io.out));
         return 0;
       }
       case 'health':
