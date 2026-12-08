@@ -15,7 +15,7 @@ import {
   listDoneFocus,
   warnRoadmap,
 } from './check.service.ts';
-import { renderComparison, renderDelta, renderHealth } from './health.view.ts';
+import { countTasks, renderComparison, renderDelta, renderHealth } from './health.view.ts';
 import { compareHealth } from './health.compare.service.ts';
 import { closeTask } from './task.close.writer.ts';
 import { changeRequires } from './task.requires.writer.ts';
@@ -133,8 +133,9 @@ function addFrom(root: string, from: string, out: Io['out']): void {
   const branches = listAllBranches(root);
   const added = addRows(root, roadmap, rows, (code) => readTaken(root, code, branches));
   const after = readRoadmap(root);
-  syncAfterChange(root, after, `Added ${added.length} tasks.`);
-  out(`Added ${added.length} tasks:\n${added.map((each) => `  ${each.id} · ${each.title}\n`).join('')}`);
+  const count = countTasks(added.length);
+  syncAfterChange(root, after, `Added ${count}.`);
+  out(`Added ${count}:\n${added.map((each) => `  ${each.id} · ${each.title}\n`).join('')}`);
   out(renderDelta(compareHealth('before', measureHealth(roadmap), measureHealth(after))));
 }
 
