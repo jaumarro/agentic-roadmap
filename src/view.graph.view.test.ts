@@ -23,7 +23,7 @@ const view = readView(PLAN, []);
 describe('renderTaskGraph', () => {
   it('draws a dot per pending task, arrows between them, and an arrow from the done pile', () => {
     const pending = view.tasks.filter((each) => each.state !== 'done' && each.block === 'GET');
-    const svg = renderTaskGraph(view, [{ key: 'GET', label: 'Get', tasks: pending, done: 1 }], 'p');
+    const svg = renderTaskGraph(view, [{ key: 'GET', label: 'Get', tasks: pending, done: 1 }], { prefix: 'p' });
 
     expect(svg.match(/<g class="node/g)).toHaveLength(2);
     expect(svg).toContain('class="edge is-critical" data-from="GET.2" data-to="GET.3"');
@@ -38,7 +38,8 @@ describe('renderTaskGraph', () => {
     ['Twenty six characters long', 'Twenty six characters long'],
   ])('cuts the title %j under its dot at a word, as %j', (title, label) => {
     const titled = readView({ blocks: [{ code: 'GET', name: 'Get', tasks: [{ ...task('GET.1'), title }] }] }, []);
-    const svg = renderTaskGraph(titled, [{ key: 'GET', label: 'Get', tasks: titled.tasks, done: 0 }], 'p');
+    const lanes = [{ key: 'GET', label: 'Get', tasks: titled.tasks, done: 0 }];
+    const svg = renderTaskGraph(titled, lanes, { prefix: 'p' });
 
     expect(svg).toContain(`<text class="ntitle" y="33" text-anchor="middle">${label}<`);
   });
@@ -47,15 +48,34 @@ describe('renderTaskGraph', () => {
     const pending = view.tasks.filter((each) => each.state !== 'done' && each.block === 'GET');
     const lanes = [{ key: 'GET', label: 'Get', tasks: pending, done: 1 }];
 
-    expect(renderTaskGraph(view, lanes, 'plan')).toContain('data-href="#/block/GET" role="link"');
-    expect(renderTaskGraph(view, lanes, 'b-GET', 'GET')).not.toContain('data-href');
+    expect(renderTaskGraph(view, lanes, { prefix: 'plan' })).toContain('data-href="#/block/GET" role="link"');
+    expect(renderTaskGraph(view, lanes, { prefix: 'b-GET', home: 'GET' })).not.toContain('data-href');
   });
 
   it('escapes the prefix wherever an id carries it', () => {
     const pending = view.tasks.filter((each) => each.state !== 'done');
-    const svg = renderTaskGraph(view, [{ key: 'GET', label: 'Get', tasks: pending, done: 1 }], '"><b>');
+    const lanes = [{ key: 'GET', label: 'Get', tasks: pending, done: 1 }];
+    const svg = renderTaskGraph(view, lanes, { prefix: '"><b>' });
 
     expect(svg).not.toContain('<b>');
+  });
+
+  it('spread by step, draws the done tasks as dots too, each a column right of what it requires', () => {
+    const own = view.tasks.filter((each) => each.block === 'GET');
+    const svg = renderTaskGraph(view, [{ key: 'GET', label: 'Get', tasks: own, done: 0 }], {
+      prefix: 'p',
+      spread: 'step',
+    });
+    const readX = (id: string): number =>
+      Number(new RegExp(`data-task="${id}"[^>]*transform="translate\\((\\d+)`).exec(svg)?.[1]);
+
+    expect(svg.match(/<g class="node/g)).toHaveLength(3);
+    expect(svg).toContain('data-task="GET.1" data-state="done"');
+    expect(svg).toContain('>STEP 1<');
+    expect(svg).not.toContain('class="pile"');
+    expect(svg).toContain('data-from="GET.1" data-to="GET.2"');
+    expect(readX('GET.2')).toBeGreaterThan(readX('GET.1'));
+    expect(readX('GET.3')).toBeGreaterThan(readX('GET.2'));
   });
 });
 

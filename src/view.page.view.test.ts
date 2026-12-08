@@ -80,6 +80,12 @@ describe('renderPage', () => {
     const side = /<nav class="side".*?<\/nav>/s.exec(html)?.[0] ?? '';
     const readPage = (route: string): string =>
       new RegExp(`<section class="page" data-route="${route}">.*?</section>`, 's').exec(html)?.[0] ?? '';
+    const readModes = (route: string): string[] =>
+      [...readPage(route).matchAll(/<button data-g="(\w+)">/g)].flatMap((match) => match[1] ?? []);
+    const readViews = (route: string): string[] =>
+      [...readPage(route).matchAll(/<div class="gview" data-g="(\w+)">/g)].flatMap((match) => match[1] ?? []);
+    const readWhole = (route: string): string =>
+      readPage(route).split('<div class="gview" data-g="all">')[1]?.split('<div class="legend">')[0] ?? '';
 
     it('lists each chapter’s own open blocks, even when two chapters share a name, then the tracks', () => {
       const groups = side.split('<div class="ch">').slice(1);
@@ -95,9 +101,28 @@ describe('renderPage', () => {
       expect(codes[2]?.[0]).toBe('OPS');
     });
 
-    it('folds the finished blocks away, and says how many the plan’s graph leaves out', () => {
+    it('folds the finished blocks away, and says where the plan’s graph shows them', () => {
       expect(side).toContain('<details class="fold"><summary>1 block done</summary>');
-      expect(readPage('plan')).toContain('<span class="note">1 block finished, left out</span>');
+      expect(readPage('plan')).toContain('<span class="note">1 block finished, shown under All</span>');
+    });
+
+    it('offers the plan’s tasks left, all of them or its blocks, and a block’s tasks left or all', () => {
+      expect(readModes('plan')).toEqual(['tasks', 'all', 'blocks']);
+      expect(readViews('plan')).toEqual(['tasks', 'all', 'blocks']);
+      expect(readModes('block/GET')).toEqual(['tasks', 'all']);
+      expect(readViews('block/GET')).toEqual(['tasks', 'all']);
+    });
+
+    it('draws every task under All, the done ones and the finished blocks included', () => {
+      const whole = readWhole('plan').split('<div class="gview" data-g="blocks">')[0] ?? '';
+      const own = readWhole('block/GET');
+
+      expect(whole.match(/<g class="node/g)).toHaveLength(5);
+      expect(whole).toContain('data-task="OLD.1" data-state="done"');
+      expect(whole).not.toContain('class="pile"');
+      expect(own).toContain('data-task="GET.1" data-state="done"');
+      expect(own).toContain('Other blocks it requires');
+      expect(own).toContain('data-task="OLD.1"');
     });
 
     it('shows on a block’s page what it waits on, and the tasks of other blocks in a lane of their own', () => {
@@ -111,9 +136,7 @@ describe('renderPage', () => {
 
     it('does not link a block’s done pile to the page it is on', () => {
       expect(readPage('plan')).toContain('data-pile="GET" data-href="#/block/GET"');
-      expect(readPage('block/GET')).toContain(
-        'data-pile="GET" data-tip-text="1 done in GET. The Tasks tab lists them."',
-      );
+      expect(readPage('block/GET')).toContain('data-pile="GET" data-tip-text="1 done in GET. All shows them."');
     });
   });
 

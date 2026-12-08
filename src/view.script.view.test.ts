@@ -173,6 +173,13 @@ describe('VIEW_SCRIPT', () => {
     expect(window.localStorage.getItem('roadmap.graph')).toBe('blocks');
   });
 
+  it('shows the tasks left on a page that has no graph of the kind chosen elsewhere', () => {
+    const window = open('', { stored: { graph: 'all' } });
+
+    expect(window.document.querySelector('.gview.on')?.getAttribute('data-g')).toBe('tasks');
+    expect(window.localStorage.getItem('roadmap.graph')).toBe('all');
+  });
+
   it('hides the graph’s tools on the tasks tab', () => {
     const window = open('', { stored: { 'tab.plan': 'tasks' } });
 

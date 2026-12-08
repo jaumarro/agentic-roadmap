@@ -97,6 +97,13 @@ describe('readView', () => {
       expect(plain.blocks.map((block) => block.track)).toEqual([false, false, false]);
     });
 
+    it('gives each task, done or not, its step along the longest chain of requirements up to it', () => {
+      const depths = Object.fromEntries(view.tasks.map((each) => [each.id, each.depth]));
+
+      expect(depths).toEqual({ 'GET.1': 1, 'GET.2': 2, 'GET.3': 3, 'SID.1': 2, 'SID.2': 4 });
+      expect(plain.tasks.find((each) => each.id === 'SIX.1')?.depth).toBe(2);
+    });
+
     it('names the task free hands out first in a block, not the first in the plan', () => {
       expect(plain.blocks[0]?.next).toBe('ONE.2');
     });
