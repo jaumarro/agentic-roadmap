@@ -149,6 +149,8 @@ function runViewer(): Viewer {
   const savedWidth = store.read('panel');
   if (panel !== null && savedWidth !== null) panel.style.width = `${savedWidth}px`;
   let leaving = 0;
+  let shown: string | null = null;
+  let opener: HTMLElement | SVGElement | null = null;
   const showPanel = (id: string | null): void => {
     if (panel === null) return;
     const template = id === null ? null : byId(`panel:${id}`);
@@ -157,6 +159,8 @@ function runViewer(): Viewer {
     clearTimeout(leaving);
     if (!(template instanceof HTMLTemplateElement) || id === null) {
       if (panel.hidden) return;
+      if (panel.contains(document.activeElement) && opener?.isConnected === true) opener.focus();
+      shown = null;
       panel.classList.add('leaving');
       leaving = window.setTimeout(
         () => {
@@ -175,6 +179,14 @@ function runViewer(): Viewer {
     panel.hidden = false;
     if (divider !== null) divider.hidden = false;
     panel.style.animation = reopened ? 'none' : '';
+    // Focus follows a task the reader opens, and goes back where it was on closing. A live update draws the same task
+    // again, and must not take the focus from wherever the reader has it by then.
+    if (shown === id) return;
+    const active = document.activeElement;
+    const outside = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
+    if (!panel.contains(active)) opener = outside;
+    shown = id;
+    panel.focus({ preventScroll: true });
   };
 
   const applyTabs = (page: HTMLElement): void => {
@@ -241,6 +253,7 @@ function runViewer(): Viewer {
     if (target === null) return;
     const copyButton = target.closest<HTMLElement>('[data-copy]');
     if (copyButton !== null) return copy(copyButton.dataset['copy'] ?? '');
+    if (target.closest('[data-skip]') !== null) return byId('main')?.focus();
     if (target.closest('[data-close]') !== null) return select(null);
     const open = target.closest<HTMLElement>('[data-open]');
     if (open !== null) return select(open.dataset['open'] ?? null);

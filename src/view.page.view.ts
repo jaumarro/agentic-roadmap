@@ -236,9 +236,9 @@ export function renderPage(view: View, meta: PageMeta): string {
   const templates = view.tasks.map((task) => `${renderPanel(task, view)}${renderTip(task, view)}`).join('');
   return `<!doctype html>
 <html lang="en" data-live="${meta.live}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(meta.name)} · roadmap</title><link rel="icon" href="${FAVICON}"><style>${VIEW_STYLE}</style></head>
-<body><div id="app">${renderTop(view, meta)}<div class="body">${renderSide(view)}<main id="main">${renderPlan(view)}${renderBoardPage(view)}${renderHealthPage(view.health)}${view.blocks.map((block) => renderBlockPage(view, block)).join('')}</main><div class="divider" id="divider" hidden></div><aside id="panel" class="panel" hidden aria-label="Task"></aside></div>
+<body><button class="skip" data-skip>Skip to the plan</button><div id="app">${renderTop(view, meta)}<div class="body">${renderSide(view)}<main id="main" tabindex="-1">${renderPlan(view)}${renderBoardPage(view)}${renderHealthPage(view.health)}${view.blocks.map((block) => renderBlockPage(view, block)).join('')}</main><div class="divider" id="divider" hidden></div><aside id="panel" class="panel" hidden aria-label="Task" tabindex="-1"></aside></div>
 <div id="templates" hidden>${templates}</div><script type="application/json" id="index">${renderIndex(view)}</script></div>
-<div id="tip" class="tip" role="tooltip" hidden></div><div id="toast" class="toast" role="status" hidden></div>
+<div id="tip" class="tip" role="tooltip" hidden></div><div id="said" class="sr" role="status"></div><div id="toast" class="toast" role="status" hidden></div>
 <script nonce="${escape(meta.nonce)}">${VIEW_SCRIPT}</script></body></html>
 `;
 }
