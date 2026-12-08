@@ -34,7 +34,7 @@ function runLive(viewer: Viewer): void {
     const before = readStates();
     const scrolls = viewer.all<HTMLElement>('.canvas, main').map((each) => [each.scrollLeft, each.scrollTop]);
     // The search box and the filter are never replaced, and so keep what was typed: only what the plan draws is.
-    for (const selector of ['.prog', '#main', '#templates', '#index']) {
+    for (const selector of ['.prog', '.alerts', '#main', '#templates', '#index']) {
       const old = document.querySelector(selector);
       const replacement = fresh.querySelector(selector);
       if (old !== null && replacement !== null) old.replaceWith(document.adoptNode(replacement));

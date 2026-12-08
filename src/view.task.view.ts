@@ -1,6 +1,7 @@
 import { readBranchName } from './next.service.ts';
 import { weigh } from './roadmap.analysis.service.ts';
 import type { TaskState } from './state.service.ts';
+import { renderCallouts } from './view.health.view.ts';
 import { renderIcon } from './view.icons.view.ts';
 import {
   escape,
@@ -81,7 +82,7 @@ export function renderPanel(task: ViewTask, view: View): string {
   const byId = new Map(view.tasks.map((each) => [each.id, each]));
   const blockName = view.blocks.find((block) => block.code === task.block)?.name ?? task.block;
   return `<template id="panel:${escape(task.id)}"><div class="ph">${renderDot(task, 20)}<code>${escape(task.id)}</code><a class="crumb-link" href="#/block/${escape(task.block)}">${escape(blockName)}</a><button class="x" data-close aria-label="Close">esc</button></div>
-<h2>${escape(task.title)}</h2>
+<h2>${escape(task.title)}</h2>${renderCallouts(view.health.notices.filter((notice) => notice.task === task.id))}
 <div class="tags">${renderChip(task.state, task.next)}${renderCritical(task)}${renderRisky(task)}${renderStar(task.focus)}</div>
 <div class="sec"><b>Done when</b><div class="dw">${escape(task.doneWhen)}</div></div>
 <div class="facts"><div class="fact"><small>Size</small><span>${renderSize(task.lines)}</span></div><div class="fact"><small>Wave</small><span>${readWave(task)}</span></div><div class="fact" data-tip-text="How many lines of work it can slip by before the plan takes longer."><small>Slack</small><span>${readSlack(task)}</span></div><div class="fact"><small>Unblocks</small><span>${task.unblocks.length}</span></div>${renderWhere(task)}</div>
