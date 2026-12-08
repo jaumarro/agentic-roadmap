@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Roadmap, Task } from './roadmap.model.ts';
 import { renderIcon } from './view.icons.view.ts';
-import { renderPage } from './view.page.view.ts';
+import { renderPage, renderProblemPage } from './view.page.view.ts';
 import { readView } from './view.service.ts';
 
 const HOSTILE = '</script><img src=x onerror=alert(1)>';
@@ -197,5 +197,34 @@ describe('renderPage', () => {
 
     expect(empty).not.toContain('<details class="fold">');
     expect(empty).toContain('No tasks yet.');
+  });
+});
+
+describe('renderProblemPage', () => {
+  const broken = renderProblemPage(['GET.2 requires NOPE.1, which no task has', HOSTILE], {
+    name: HOSTILE,
+    nonce: 'n0nce',
+    live: true,
+  });
+
+  it('lists what check says in place of the plan, each as an error, and draws nothing of the plan', () => {
+    expect(broken).toContain('<h1>The plan has 2 problems</h1>');
+    expect(broken.match(/<div class="callout is-error" role="note">/g)).toHaveLength(2);
+    expect(broken).toContain('<span class="ct">GET.2 requires NOPE.1, which no task has</span>');
+    expect(broken).not.toContain('class="side"');
+    expect(broken).not.toContain('<svg class="tgraph"');
+  });
+
+  it('writes a problem as text, as it quotes the plan', () => {
+    expect(broken).not.toContain('<img src=x');
+    expect(broken.match(/<\/script>/g)).toHaveLength(2);
+  });
+
+  it('marks itself as broken, and empties the parts a live update swaps', () => {
+    expect(broken).toContain('data-broken="true"');
+    expect(broken).toContain('<div id="templates" hidden></div>');
+    expect(broken).toContain('<script type="application/json" id="index">[]</script>');
+    expect(broken).toMatch(/<a class="alerts" href="#\/plan" aria-label="2 problems">.*2<\/a>/);
+    expect(broken).toContain('<script nonce="n0nce">');
   });
 });
