@@ -78,3 +78,10 @@ jobs:
           git switch -qc get-1/first
           git commit -q --allow-empty -m "docs: write the first block"
           npx roadmap close GET.1
+          npx roadmap view --html > page.html
+          node -e '
+            const html = require("node:fs").readFileSync("page.html", "utf8");
+            const script = /<script nonce="[^"]*">([\s\S]*?)<\/script>/.exec(html);
+            if (!script) throw new Error("The page has no script.");
+            new (require("node:vm").Script)(script[1]);
+          '
