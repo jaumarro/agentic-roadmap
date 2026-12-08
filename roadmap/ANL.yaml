@@ -23,6 +23,7 @@ tasks:
     requires: [QRY.3]
     doneWhen: health says how far estimates fall from the lines the closing commits changed, by block, and health --json gives the figures
     lines: 40
+    commit: 'b533ae5'
   - id: ANL.6
     title: Give the dependency graph as Mermaid or JSON
     requires: [ANL.1]
