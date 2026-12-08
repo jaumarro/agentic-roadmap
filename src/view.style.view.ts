@@ -104,6 +104,8 @@ main{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
 .seg button{padding:4px 10px;color:var(--muted);transition:background var(--t-hover),color var(--t-hover)}
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--sel);color:var(--ink);font-weight:500}
+.edges.is-square,:root[data-lines=square] .edges.is-free{display:none}
+:root[data-lines=square] .edges.is-square{display:inline}
 .tabpane{display:none;flex-direction:column;gap:10px;flex:1;min-height:0}
 .tabpane.on{display:flex}
 .gview{display:none;flex:1;min-height:0}.gview.on{display:flex}

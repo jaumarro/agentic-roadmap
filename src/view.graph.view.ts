@@ -67,6 +67,13 @@ function drawRoute(corners: Point[]): string {
   return moves.join('');
 }
 
+/** A route as one curve between its two ends, whatever corners it has between. */
+function drawCurve(corners: Point[]): string {
+  const start = corners[0];
+  const end = corners.at(-1);
+  return start === undefined || end === undefined ? '' : readCurve(start, end);
+}
+
 /** Whether `task` requires a done task of `block`, which is what a pile's line to it stands for. */
 function isFedBy(task: ViewTask | undefined, block: string, byId: Map<string, ViewTask>): boolean {
   const required = task?.requires.flatMap((id) => byId.get(id) ?? []) ?? [];
@@ -154,16 +161,17 @@ export function renderTaskGraph(
     wires.map((wire) => wire.link),
     [...layout.tasks.values()],
   );
-  const edges = wires.map(
-    (wire, at) =>
-      `<path class="${wire.kind}" data-from="${escape(wire.from)}" data-to="${escape(wire.to)}" d="${drawRoute(routes[at] ?? [])}" marker-end="url(#${escape(prefix)}-${wire.marker})"/>`,
-  );
+  const drawWire = (wire: Wire, path: string): string =>
+    `<path class="${wire.kind}" data-from="${escape(wire.from)}" data-to="${escape(wire.to)}" d="${path}" marker-end="url(#${escape(prefix)}-${wire.marker})"/>`;
+  // Each line twice, as a curve and at right angles between the same two ends: the reader picks, the style shows one.
+  const free = wires.map((wire, at) => drawWire(wire, drawCurve(routes[at] ?? [])));
+  const square = wires.map((wire, at) => drawWire(wire, drawRoute(routes[at] ?? [])));
   const piles = layout.lanes.flatMap((lane) => (lane.pile === null ? [] : [renderPile(lane, lane.pile, home)]));
   const nodes = [...layout.tasks].flatMap(([id, at]) => {
     const task = byId.get(id);
     return task === undefined ? [] : [renderNode(task, at)];
   });
-  return `<svg class="tgraph" data-graph="${escape(prefix)}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" data-width="${layout.width}" data-height="${layout.height}">${renderMarkers(prefix)}${headers.join('')}${laneMarks.join('')}<g class="edges">${edges.join('')}</g>${piles.join('')}${nodes.join('')}</svg>`;
+  return `<svg class="tgraph" data-graph="${escape(prefix)}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" data-width="${layout.width}" data-height="${layout.height}">${renderMarkers(prefix)}${headers.join('')}${laneMarks.join('')}<g class="edges is-free">${free.join('')}</g><g class="edges is-square">${square.join('')}</g>${piles.join('')}${nodes.join('')}</svg>`;
 }
 
 /** The blocks as cards, in columns by the chain of blocks each waits on, with an arrow for each wait. */
