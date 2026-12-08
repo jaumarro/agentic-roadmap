@@ -77,12 +77,11 @@ function filterTable(wrap: Element): void {
   }
 }
 
-function sortTable(header: HTMLElement): void {
+function sortTable(header: HTMLElement, descending: boolean): void {
   const table = header.closest('table');
   const body = table?.querySelector('tbody');
   const key = header.dataset['sort'];
   if (table === null || body === null || body === undefined || key === undefined) return;
-  const descending = header.classList.contains('asc');
   for (const each of all('th', table)) {
     each.classList.remove('asc', 'desc');
     each.removeAttribute('aria-sort');
@@ -194,6 +193,31 @@ function runViewer(): Viewer {
     const mode = views.some((view) => view.dataset['g'] === chosen) ? chosen : 'tasks';
     for (const view of views) view.classList.toggle('on', view.dataset['g'] === mode);
     for (const button of all<HTMLElement>('.seg [data-g]', page)) press(button, button.dataset['g'] === mode);
+    restoreTable(page);
+  };
+
+  // How the reader left each page's table, so a live update, which draws the table anew, does not undo it.
+  const tables = new Map<string, { state: string; critical: boolean; sort: string | null; descending: boolean }>();
+  const rememberTable = (wrap: Element | null): void => {
+    const route = wrap?.closest<HTMLElement>('.page')?.dataset['route'];
+    if (wrap === null || route === undefined) return;
+    const sorted = wrap.querySelector<HTMLElement>('th.asc, th.desc');
+    tables.set(route, {
+      state: wrap.querySelector<HTMLElement>('[data-filter].on')?.dataset['filter'] ?? 'all',
+      critical: wrap.querySelector('[data-filter-critical].on') !== null,
+      sort: sorted?.dataset['sort'] ?? null,
+      descending: sorted?.classList.contains('desc') === true,
+    });
+  };
+  const restoreTable = (page: HTMLElement): void => {
+    const kept = tables.get(page.dataset['route'] ?? '');
+    const wrap = page.querySelector('.tablewrap');
+    if (kept === undefined || wrap === null) return;
+    for (const chip of all<HTMLElement>('[data-filter]', wrap)) press(chip, chip.dataset['filter'] === kept.state);
+    for (const chip of all('[data-filter-critical]', wrap)) press(chip, kept.critical);
+    filterTable(wrap);
+    const header = kept.sort === null ? null : wrap.querySelector<HTMLElement>(`th[data-sort="${kept.sort}"]`);
+    if (header !== null) sortTable(header, kept.descending);
   };
   const applyLines = (): void => {
     const lines = store.read('lines') ?? 'free';
@@ -246,10 +270,14 @@ function runViewer(): Viewer {
       if (filter.dataset['filter'] !== undefined)
         for (const chip of all('[data-filter]', wrap)) press(chip, chip === filter);
       else press(filter, !filter.classList.contains('on'));
-      return filterTable(wrap);
+      filterTable(wrap);
+      return rememberTable(wrap);
     }
     const header = target.closest<HTMLElement>('th[data-sort]');
-    if (header !== null) return sortTable(header);
+    if (header !== null) {
+      sortTable(header, header.classList.contains('asc'));
+      return rememberTable(header.closest('.tablewrap'));
+    }
     if (target.closest('#theme') !== null) {
       const next = root.dataset['theme'] === 'dark' ? 'light' : 'dark';
       store.write('theme', next);

@@ -22,6 +22,13 @@ function markZoom(event: KeyboardEvent): void {
     canvas.classList.toggle('zooming', event.metaKey || event.ctrlKey);
 }
 
+/** Draws a graph at `scale` times the size it was laid out at. */
+function zoom(svg: SVGSVGElement, scale: number): void {
+  svg.dataset['scale'] = String(scale);
+  svg.setAttribute('width', String(Number(svg.dataset['width']) * scale));
+  svg.setAttribute('height', String(Number(svg.dataset['height']) * scale));
+}
+
 /** What follows the pointer and the focus: tooltips, the lit chain of a task, and panning and zooming a graph. */
 function runPointer(viewer: Viewer): void {
   const tip = viewer.byId('tip');
@@ -162,6 +169,7 @@ function runPointer(viewer: Viewer): void {
     true,
   );
 
+  const scales = new Map<string, number>();
   let pan: { canvas: HTMLElement; x: number; y: number; left: number; top: number } | null = null;
   document.addEventListener('mousedown', (event) => {
     const target = event.target instanceof Element ? event.target : null;
@@ -190,15 +198,21 @@ function runPointer(viewer: Viewer): void {
       event.preventDefault();
       const step = event.deltaY < 0 ? 1.1 : 1 / 1.1;
       const scale = Math.min(2.5, Math.max(0.3, Number(svg.dataset['scale'] ?? '1') * step));
-      svg.dataset['scale'] = String(scale);
-      svg.setAttribute('width', String(Number(svg.dataset['width']) * scale));
-      svg.setAttribute('height', String(Number(svg.dataset['height']) * scale));
+      scales.set(svg.dataset['graph'] ?? '', scale);
+      zoom(svg, scale);
     },
     { passive: false },
   );
+  // A live update draws each graph anew at its own size, so the zoom the reader chose is put back on it.
+  document.addEventListener('roadmap:swap', () => {
+    for (const svg of viewer.all<SVGSVGElement>('svg.tgraph')) {
+      const scale = scales.get(svg.dataset['graph'] ?? '');
+      if (scale !== undefined) zoom(svg, scale);
+    }
+  });
   document.addEventListener('keydown', markZoom);
   document.addEventListener('keyup', markZoom);
 }
 
 /** Each function of this file, in the order it declares them. */
-export const POINTER_FUNCTIONS = [readTipTarget, clearChain, markZoom, runPointer];
+export const POINTER_FUNCTIONS = [readTipTarget, clearChain, markZoom, zoom, runPointer];
