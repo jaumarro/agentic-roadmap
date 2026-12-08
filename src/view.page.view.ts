@@ -130,6 +130,10 @@ function renderModes(modes: [string, string][]): string {
   return `<span class="seg" role="group">${buttons.join('')}</span>`;
 }
 
+// How the task graph's lines are drawn; the dots sit the same either way.
+const LINES =
+  '<span class="seg" role="group" aria-label="Lines"><button data-lines="free">Curved</button><button data-lines="square">Square</button></span>';
+
 function renderEmpty(text: string): string {
   return `<div class="empty">${LOGO}<p>${escape(text)}</p></div>`;
 }
@@ -158,7 +162,7 @@ function renderPlan(view: View): string {
   ]);
   return `<section class="page" data-route="plan"><div class="hd"><div><div class="eyebrow">Roadmap</div><h1>Whole plan</h1></div>${renderCounts(view.counts)}</div>
 ${renderNow(byId.get(view.free[0] ?? ''), nothingFree)}
-${renderTabs('plan', `${note}${seg}`)}
+${renderTabs('plan', `${note}${LINES}${seg}`)}
 <div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(tasksGraph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div><div class="gview" data-g="blocks">${renderGraphPane(renderBlockGraph(view))}</div>${renderLegend()}</div>
 <div class="tabpane" data-pane="tasks">${renderTable(view.tasks, view)}</div></section>`;
 }
@@ -206,7 +210,7 @@ function renderBlockPage(view: View, block: ViewBlock): string {
   );
   return `<section class="page" data-route="block/${escape(block.code)}"><div class="hd"><div><div class="eyebrow">${escape(chapter)}</div><h1><code>${escape(block.code)}</code>${escape(block.name)}${renderStar(block.focus)}</h1></div>${renderCounts(block.counts)}</div>
 ${intro}${waitsLine}${next}
-${renderTabs(`block/${escape(block.code)}`, seg)}
+${renderTabs(`block/${escape(block.code)}`, `${LINES}${seg}`)}
 <div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(graph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div>${renderLegend()}</div>
 <div class="tabpane" data-pane="tasks">${renderTable(own, view)}</div></section>`;
 }

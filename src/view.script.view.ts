@@ -183,8 +183,14 @@ function runViewer(): Viewer {
     // A block's page has no graph of blocks, so the choice made on the plan falls back to the tasks left there.
     const mode = views.some((view) => view.dataset['g'] === chosen) ? chosen : 'tasks';
     for (const view of views) view.classList.toggle('on', view.dataset['g'] === mode);
-    for (const button of all<HTMLElement>('.seg button', page))
+    for (const button of all<HTMLElement>('.seg [data-g]', page))
       button.classList.toggle('on', button.dataset['g'] === mode);
+  };
+  const applyLines = (): void => {
+    const lines = store.read('lines') ?? 'free';
+    root.dataset['lines'] = lines;
+    for (const button of all<HTMLElement>('button[data-lines]'))
+      button.classList.toggle('on', button.dataset['lines'] === lines);
   };
   const apply = (): void => {
     const route = readRoute();
@@ -194,6 +200,7 @@ function runViewer(): Viewer {
     for (const link of all<HTMLElement>('[data-nav]'))
       link.classList.toggle('on', link.dataset['nav'] === page?.dataset['route']);
     if (page !== undefined) applyTabs(page);
+    applyLines();
     showPanel(route.task);
   };
 
@@ -215,7 +222,12 @@ function runViewer(): Viewer {
       store.write(`tab.${tab.dataset['scope'] ?? ''}`, tab.dataset['tab'] ?? 'tree');
       return apply();
     }
-    const mode = target.closest<HTMLElement>('.seg button');
+    const lines = target.closest<HTMLElement>('button[data-lines]');
+    if (lines !== null) {
+      store.write('lines', lines.dataset['lines'] ?? 'free');
+      return applyLines();
+    }
+    const mode = target.closest<HTMLElement>('.seg [data-g]');
     if (mode !== null) {
       store.write('graph', mode.dataset['g'] ?? 'tasks');
       return apply();
