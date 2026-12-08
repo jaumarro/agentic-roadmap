@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Roadmap, Task } from './roadmap.model.ts';
-import { CARD_HEIGHT_PX, CARD_WIDTH_PX, COLUMN_PX, placeBlocks, placeTasks, ROW_PX } from './view.layout.service.ts';
+import {
+  CARD_HEIGHT_PX,
+  CARD_WIDTH_PX,
+  COLUMN_PX,
+  placeBlocks,
+  placeTasks,
+  routeLinks,
+  ROW_PX,
+  type Link,
+  type Point,
+} from './view.layout.service.ts';
 import { readView } from './view.service.ts';
 
 function task(id: string, requires: string[] = [], commit?: string): Task {
@@ -54,6 +64,87 @@ describe('placeTasks', () => {
     expect(layout.columns.map((column) => column.label)).toEqual(['wave 1', 'wave 2', 'wave 3', 'wave 5']);
     expect(early?.top).toBe((late?.top ?? 0) + (late?.height ?? 0));
     expect(layout.height).toBeGreaterThan((early?.top ?? 0) + (early?.height ?? 0));
+  });
+});
+
+describe('placeTasks, ordering a stack', () => {
+  const crossed = readView(
+    {
+      blocks: [
+        {
+          code: 'ONE',
+          name: 'One',
+          tasks: [task('ONE.1'), task('ONE.2'), task('ONE.3', ['ONE.2']), task('ONE.4', ['ONE.1'])],
+        },
+      ],
+    },
+    [],
+  );
+
+  it.each(['wave', 'step'] as const)('puts each task level with what it requires, by %s', (spread) => {
+    const layout = placeTasks([{ key: 'ONE', label: 'One', tasks: crossed.tasks, done: 0 }], spread);
+    const readY = (id: string): number | undefined => layout.tasks.get(id)?.y;
+
+    expect(readY('ONE.4')).toBe(readY('ONE.1'));
+    expect(readY('ONE.3')).toBe(readY('ONE.2'));
+    expect(readY('ONE.1')).toBeLessThan(readY('ONE.2') ?? 0);
+  });
+});
+
+/** A dot's centre, by the column and the row it sits in. */
+function at(column: number, row: number): Point {
+  return { x: COLUMN_PX * column, y: ROW_PX * row };
+}
+
+function link(from: [number, number], to: [number, number], trunk = 'a'): Link {
+  return { from: at(...from), to: at(...to), reach: 15, trunk };
+}
+
+function isSquare(route: Point[]): boolean {
+  return route.every((corner, index) => {
+    const next = route[index + 1];
+    return next === undefined || corner.x === next.x || corner.y === next.y;
+  });
+}
+
+describe('routeLinks', () => {
+  it('draws a line to a dot on its own row straight, when no dot stands between', () => {
+    const [route] = routeLinks([link([1, 1], [3, 1])], [at(1, 1), at(3, 1)]);
+
+    expect(route).toEqual([
+      { x: COLUMN_PX + 15, y: ROW_PX },
+      { x: COLUMN_PX * 3 - 18, y: ROW_PX },
+    ]);
+  });
+
+  it('turns only at right angles, down the gap between the two columns', () => {
+    const [route = []] = routeLinks([link([1, 1], [2, 3])], [at(1, 1), at(2, 3)]);
+
+    expect(route).toHaveLength(4);
+    expect(isSquare(route)).toBe(true);
+    expect(route[1]?.x).toBe(COLUMN_PX * 1.5);
+  });
+
+  it('carries a line over other columns between two rows, not through the dots in its way', () => {
+    const dots = [at(1, 1), at(2, 1), at(3, 1)];
+    const [route = []] = routeLinks([link([1, 1], [3, 1])], dots);
+    const [, , down, along] = route;
+
+    expect(route).toHaveLength(6);
+    expect(isSquare(route)).toBe(true);
+    expect(down?.y).toBe(ROW_PX * 1.5);
+    expect(along?.y).toBe(ROW_PX * 1.5);
+  });
+
+  it('runs the lines out of one task down one trunk, and apart from another task’s in the same gap', () => {
+    const dots = [at(1, 1), at(1, 2), at(2, 3), at(2, 4)];
+    const [first = [], second = [], other = []] = routeLinks(
+      [link([1, 1], [2, 3]), link([1, 1], [2, 4]), link([1, 2], [2, 4], 'b')],
+      dots,
+    );
+
+    expect(second[1]).toEqual(first[1]);
+    expect(other[1]?.x).not.toBe(first[1]?.x);
   });
 });
 
