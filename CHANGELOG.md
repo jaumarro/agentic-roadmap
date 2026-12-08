@@ -11,6 +11,8 @@ version may break the YAML, a command or its `--json` output, and a patch never 
   `health` measures and what it and `check` warn of, with a callout on the block or the task each is about; a plan
   `check` refuses shows its errors in place of the plan. Open pages follow the plan and the branches as they change.
   `--html` prints one static page.
+- A command that writes the plan keeps a file's Windows line endings, and the lines of a folded scalar (`>-`) it did
+  not change.
 - Works on git older than 2.31: `add` takes its lock and `install-hook` finds the repo without `--path-format`.
 
 ## 0.7.1
