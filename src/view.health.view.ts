@@ -1,0 +1,67 @@
+import type { ViewHealth, ViewNotice } from './view.health.service.ts';
+import { renderIcon } from './view.icons.view.ts';
+import { escape } from './view.markup.view.ts';
+
+const KINDS = { problem: 'Health', warning: 'Check' };
+
+function countNotices(count: number): string {
+  const noun = count === 1 ? 'notice' : 'notices';
+  return `${count} ${noun}`;
+}
+
+/** Where a notice leads: the task it is about, opened, else its block's page; nothing when it names neither. */
+function renderLead(notice: ViewNotice): string {
+  if (notice.task !== null)
+    return `<button class="lead" data-open="${escape(notice.task)}"><code>${escape(notice.task)}</code></button>`;
+  if (notice.block !== null)
+    return `<a class="lead" href="#/block/${escape(notice.block)}"><code>${escape(notice.block)}</code></a>`;
+  return '';
+}
+
+function renderCallout(notice: ViewNotice, lead: string): string {
+  return `<div class="callout is-${notice.kind}" role="note">${renderIcon('risk', 15)}<span class="ck">${KINDS[notice.kind]}</span><span class="ct">${escape(notice.text)}</span>${lead}</div>`;
+}
+
+/** The notices as callouts with nowhere to lead: for a block's page or a task's panel, which they are already on. */
+export function renderCallouts(notices: ViewNotice[]): string {
+  return notices.map((notice) => renderCallout(notice, '')).join('');
+}
+
+/** The header's mark of how many notices the plan has, leading to the Health page; hidden when it has none. */
+export function renderAlerts(health: ViewHealth): string {
+  const count = health.notices.length;
+  const hidden = count === 0 ? ' hidden' : '';
+  return `<a class="alerts" href="#/health" aria-label="${countNotices(count)}, on the Health page" data-tip-text="What health and check say of the plan."${hidden}>${renderIcon('risk', 13)}${count}</a>`;
+}
+
+function renderFigure(label: string, value: string, note: string): string {
+  return `<div class="fig"><small>${label}</small><b>${value}</b><span>${note}</span></div>`;
+}
+
+function renderPath(tasks: string[]): string {
+  return tasks
+    .map((id) => `<button class="lead" data-open="${escape(id)}"><code>${escape(id)}</code></button>`)
+    .join('');
+}
+
+/** The Health page: the plan's shape in the figures `health` prints, then every notice, each leading to its subject. */
+export function renderHealthPage(health: ViewHealth): string {
+  const head = `<div class="hd"><div><div class="eyebrow">Roadmap</div><h1>Health</h1></div></div>`;
+  if (health.tasksLeft === 0)
+    return `<section class="page" data-route="health">${head}<p class="calm">Everything is done: there is no plan left to measure.</p></section>`;
+  const { criticalPath } = health;
+  const figures = [
+    renderFigure('Left', `${health.tasksLeft} tasks`, `~${health.workLeft} lines`),
+    renderFigure('Critical path', `~${criticalPath.lines} lines`, `over ${criticalPath.tasks.length} tasks`),
+    renderFigure('Parallelism', health.parallelism.toFixed(1), 'sessions busy on average'),
+    renderFigure('Width', `${health.width} tasks`, `at most at once · ${health.readyNow} ready now`),
+  ];
+  const notices =
+    health.notices.length === 0
+      ? '<p class="calm">No problems, and no warnings.</p>'
+      : health.notices.map((notice) => renderCallout(notice, renderLead(notice))).join('');
+  return `<section class="page" data-route="health">${head}
+<div class="figs">${figures.join('')}</div>
+<div class="sec"><b>Critical path</b><div class="path">${renderPath(criticalPath.tasks)}</div></div>
+<div class="sec"><b>${countNotices(health.notices.length)}</b>${notices}</div></section>`;
+}

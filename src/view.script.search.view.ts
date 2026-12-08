@@ -158,6 +158,7 @@ function runSearch(viewer: Viewer): void {
     }
     if (event.key === 't') return viewer.byId('theme')?.click();
     if (event.key === 'b') return viewer.writeRoute({ page: 'board', task: viewer.readRoute().task });
+    if (event.key === 'h') return viewer.writeRoute({ page: 'health', task: viewer.readRoute().task });
     if (event.key === 'p') return viewer.writeRoute({ page: 'plan', task: viewer.readRoute().task });
   });
 }

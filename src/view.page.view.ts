@@ -1,5 +1,6 @@
 import type { TaskState } from './state.service.ts';
 import { renderBlockGraph, renderTaskGraph } from './view.graph.view.ts';
+import { renderAlerts, renderCallouts, renderHealthPage } from './view.health.view.ts';
 import { renderIcon } from './view.icons.view.ts';
 import type { Lane } from './view.layout.service.ts';
 import {
@@ -44,7 +45,7 @@ function renderTop(view: View, meta: PageMeta): string {
   const live = meta.live
     ? '<span class="live" data-tip-text="Follows the plan and the branches as they change.">live</span>'
     : '';
-  return `<header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${renderProgress(view.counts)}${live}<span class="sp"></span>
+  return `<header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${renderProgress(view.counts)}${live}${renderAlerts(view.health)}<span class="sp"></span>
 <label class="search">${renderIcon('search', 15)}<input id="search" type="search" aria-label="Find a task or block" placeholder="Find a task or block" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <button class="icon" id="theme" aria-label="Switch light and dark" data-tip-text="Light or dark (T)">${renderIcon('theme', 16)}</button></header><div id="results" class="results" role="group" aria-label="Search results" hidden></div>`;
 }
@@ -82,6 +83,7 @@ function renderSide(view: View): string {
   return `<nav class="side" aria-label="Blocks"><input class="fil" id="filter" aria-label="Filter blocks" placeholder="Filter blocks" autocomplete="off" spellcheck="false">
 <a class="blk whole" href="#/plan" data-nav="plan"><code>ALL</code><span class="bn">Whole plan</span><small>${all.done}/${countTasks(all)}</small><span class="mini"><b style="width:${readShare(all)}%"></b></span></a>
 <a class="blk" href="#/board" data-nav="board"><code>${renderIcon('board')}</code><span class="bn">Board</span><small>${all.ready}·${all.started}·${all.waiting}</small></a>
+<a class="blk" href="#/health" data-nav="health"><code>${renderIcon('health')}</code><span class="bn">Health</span><small>${view.health.notices.length}</small></a>
 ${sections.join('')}${folded}<span class="sp"></span>${focus}</nav>`;
 }
 
@@ -210,7 +212,7 @@ function renderBlockPage(view: View, block: ViewBlock): string {
     pending.length === 0 ? 'Nothing left here.' : 'Its tasks left are started or waiting.',
   );
   return `<section class="page" data-route="block/${escape(block.code)}"><div class="hd"><div><div class="eyebrow">${escape(chapter)}</div><h1><code>${escape(block.code)}</code>${escape(block.name)}${renderStar(block.focus)}</h1></div>${renderCounts(block.counts)}</div>
-${intro}${waitsLine}${next}
+${intro}${waitsLine}${renderCallouts(view.health.notices.filter((notice) => notice.block === block.code))}${next}
 ${renderTabs(`block/${escape(block.code)}`, `${LINES}${seg}`)}
 <div class="tabpane" role="tabpanel" aria-label="Tree" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(graph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div>${renderLegend()}</div>
 <div class="tabpane" role="tabpanel" aria-label="Tasks" data-pane="tasks">${renderTable(own, view)}</div></section>`;
@@ -234,7 +236,7 @@ export function renderPage(view: View, meta: PageMeta): string {
   const templates = view.tasks.map((task) => `${renderPanel(task, view)}${renderTip(task, view)}`).join('');
   return `<!doctype html>
 <html lang="en" data-live="${meta.live}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(meta.name)} · roadmap</title><link rel="icon" href="${FAVICON}"><style>${VIEW_STYLE}</style></head>
-<body><div id="app">${renderTop(view, meta)}<div class="body">${renderSide(view)}<main id="main">${renderPlan(view)}${renderBoardPage(view)}${view.blocks.map((block) => renderBlockPage(view, block)).join('')}</main><div class="divider" id="divider" hidden></div><aside id="panel" class="panel" hidden aria-label="Task"></aside></div>
+<body><div id="app">${renderTop(view, meta)}<div class="body">${renderSide(view)}<main id="main">${renderPlan(view)}${renderBoardPage(view)}${renderHealthPage(view.health)}${view.blocks.map((block) => renderBlockPage(view, block)).join('')}</main><div class="divider" id="divider" hidden></div><aside id="panel" class="panel" hidden aria-label="Task"></aside></div>
 <div id="templates" hidden>${templates}</div><script type="application/json" id="index">${renderIndex(view)}</script></div>
 <div id="tip" class="tip" role="tooltip" hidden></div><div id="toast" class="toast" role="status" hidden></div>
 <script nonce="${escape(meta.nonce)}">${VIEW_SCRIPT}</script></body></html>
