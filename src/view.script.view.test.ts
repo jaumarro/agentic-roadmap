@@ -23,7 +23,8 @@ const PAGE = `<a data-nav="plan"></a><a data-nav="board"></a><input id="filter">
   </div>
 </section>
 <section class="page" data-route="board"><button class="dep" data-open="LOG.1"></button></section>
-<aside id="panel" hidden></aside><div id="divider" hidden></div><div id="toast" hidden></div>
+<button data-skip></button><main id="main" tabindex="-1"></main>
+<aside id="panel" tabindex="-1" hidden></aside><div id="divider" hidden></div><div id="toast" hidden></div>
 <template id="panel:LOG.1"><h2>Log one</h2><button data-close></button><button data-copy="LOG.1"></button></template>`;
 
 type Setup = { hash?: string; stored?: Record<string, string>; motion?: boolean };
@@ -77,6 +78,38 @@ describe('VIEW_SCRIPT', () => {
 
     expect(open().document.querySelector('.page.on')?.getAttribute('data-route')).toBe('plan');
     expect(open('#/block/GONE').document.querySelector('.page.on')?.getAttribute('data-route')).toBe('plan');
+  });
+
+  it('moves the focus into a task the reader opens, and back where it was on closing', async () => {
+    const window = open();
+    const { document } = window;
+    const opener = document.querySelector('[data-open="LOG.1"]');
+    if (opener instanceof window.HTMLElement) opener.focus();
+
+    go(window, '#/board/task/LOG.1');
+    expect(document.activeElement?.id).toBe('panel');
+
+    go(window, '#/board');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('leaves the focus where it is when the same task is drawn again, as a live update does', () => {
+    const window = open('#/plan/task/LOG.1');
+    const filter = window.document.querySelector('#filter');
+    if (filter instanceof window.HTMLElement) filter.focus();
+
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+
+    expect(window.document.activeElement).toBe(filter);
+  });
+
+  it('takes the focus past the sidebar to the plan on the skip button', () => {
+    const window = open();
+
+    click(window, '[data-skip]');
+
+    expect(window.document.activeElement?.id).toBe('main');
   });
 
   it('opens the task the address names in the panel, and marks it selected', () => {
