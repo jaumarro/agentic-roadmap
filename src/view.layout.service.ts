@@ -13,7 +13,7 @@ export type PlacedLane = { key: string; label: string; top: number; height: numb
 export type TaskLayout = {
   width: number;
   height: number;
-  /** One column per wave, after a column of done piles when any lane has one. */
+  /** One column per wave or step, after a column of done piles when any lane has one. */
   columns: { label: string; x: number }[];
   lanes: PlacedLane[];
   tasks: Map<string, Point>;
@@ -27,13 +27,23 @@ const LABELS_PX = 110;
 const HEADER_PX = 56;
 const END_PX = 40;
 
-/** Each lane's tasks in columns by wave, tasks of one wave stacked; a lane is as tall as its tallest stack. */
-export function placeTasks(lanes: Lane[]): TaskLayout {
+/**
+ * What a column of the task graph stands for: a wave of the tasks left, or a step along the chains of requirements,
+ * which done tasks have too.
+ */
+export type Spread = 'wave' | 'step';
+
+function readColumn(task: ViewTask, spread: Spread): number {
+  return spread === 'wave' ? (task.wave ?? 0) : task.depth;
+}
+
+/** Each lane's tasks in columns by `spread`, tasks of one column stacked; a lane is as tall as its tallest stack. */
+export function placeTasks(lanes: Lane[], spread: Spread = 'wave'): TaskLayout {
   const piles = lanes.some((lane) => lane.done > 0);
-  const waves = [...new Set(lanes.flatMap((lane) => lane.tasks.map((task) => task.wave ?? 0)))].toSorted(
+  const waves = [...new Set(lanes.flatMap((lane) => lane.tasks.map((task) => readColumn(task, spread))))].toSorted(
     (a, b) => a - b,
   );
-  const labels = [...(piles ? ['done'] : []), ...waves.map((wave) => `wave ${wave}`)];
+  const labels = [...(piles ? ['done'] : []), ...waves.map((wave) => `${spread} ${wave}`)];
   const columns = labels.map((label, at) => ({ label, x: LABELS_PX + COLUMN_PX * (at + 0.5) }));
   const columnOf = (wave: number) => (piles ? 1 : 0) + waves.indexOf(wave);
 
@@ -43,7 +53,7 @@ export function placeTasks(lanes: Lane[]): TaskLayout {
   for (const lane of lanes) {
     const stacks = new Map<number, number>();
     for (const task of lane.tasks) {
-      const column = columnOf(task.wave ?? 0);
+      const column = columnOf(readColumn(task, spread));
       const row = stacks.get(column) ?? 0;
       stacks.set(column, row + 1);
       tasks.set(task.id, { x: columns[column]?.x ?? 0, y: top + ROW_PX * (row + 0.5) });

@@ -2,7 +2,7 @@ import { analyze, weigh } from './roadmap.analysis.service.ts';
 import { listFree } from './free.service.ts';
 import { namesTask } from './next.service.ts';
 import { listRows, type Row } from './query.service.ts';
-import type { Chapter, Roadmap } from './roadmap.model.ts';
+import type { Chapter, Roadmap, Task } from './roadmap.model.ts';
 import type { TaskState } from './state.service.ts';
 
 /** A task as the viewer shows it: its row, what it says, and where it sits among the others. */
@@ -18,6 +18,8 @@ export type ViewTask = Row & {
   next: boolean;
   /** Its place in the focus, from 1, when the focus names it by id. */
   focus: number | null;
+  /** How long the longest chain of requirements up to it is, itself included; a done task has one, where it has no wave. */
+  depth: number;
 };
 
 /** A block as its card, its sidebar row and its page show it. */
@@ -84,6 +86,26 @@ function readCriticalEdges(roadmap: Roadmap): Set<string> {
   return critical;
 }
 
+function readDepths(tasks: Task[]): Map<string, number> {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const depths = new Map<string, number>();
+  // A requirement met again while its own depth is being read is a cycle, which check refuses: it counts as no chain.
+  const reading = new Set<string>();
+  const read = (id: string): number => {
+    const known = depths.get(id);
+    const task = byId.get(id);
+    if (known !== undefined) return known;
+    if (task === undefined || reading.has(id)) return 0;
+    reading.add(id);
+    const depth = 1 + Math.max(0, ...task.requires.map(read));
+    reading.delete(id);
+    depths.set(id, depth);
+    return depth;
+  };
+  for (const task of tasks) read(task.id);
+  return depths;
+}
+
 /** Everything the viewer draws, read from the plan and the repo's branches. */
 export function readView(roadmap: Roadmap, branches: string[]): View {
   const rows = listRows(roadmap, branches, {});
@@ -92,6 +114,7 @@ export function readView(roadmap: Roadmap, branches: string[]): View {
   const free = listFree(roadmap, branches).map((task) => task.id);
   const critical = readCriticalEdges(roadmap);
   const all = roadmap.blocks.flatMap((block) => block.tasks);
+  const depths = readDepths(all);
   const blockOf = new Map(roadmap.blocks.flatMap((block) => block.tasks.map((task) => [task.id, block.code])));
 
   const tasks = all.flatMap((task): ViewTask[] => {
@@ -109,6 +132,7 @@ export function readView(roadmap: Roadmap, branches: string[]): View {
         unblocks: all.filter((each) => each.requires.includes(task.id)).map((each) => each.id),
         next: free[0] === task.id,
         focus: readFocusRank(focus, task.id),
+        depth: depths.get(task.id) ?? 1,
       },
     ];
   });
