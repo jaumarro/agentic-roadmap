@@ -178,8 +178,10 @@ function runViewer(): Viewer {
     }
     for (const pane of all<HTMLElement>('.tabpane', page)) pane.classList.toggle('on', pane.dataset['pane'] === tab);
     for (const tools of all<HTMLElement>('.tools', page)) tools.hidden = tab !== 'tree';
-    const mode = store.read('graph') ?? 'tasks';
     const views = all<HTMLElement>('.gview[data-g]', page);
+    const chosen = store.read('graph') ?? 'tasks';
+    // A block's page has no graph of blocks, so the choice made on the plan falls back to the tasks left there.
+    const mode = views.some((view) => view.dataset['g'] === chosen) ? chosen : 'tasks';
     for (const view of views) view.classList.toggle('on', view.dataset['g'] === mode);
     for (const button of all<HTMLElement>('.seg button', page))
       button.classList.toggle('on', button.dataset['g'] === mode);

@@ -113,6 +113,23 @@ function readLanes(view: View, blocks: ViewBlock[]): Lane[] {
     .filter((lane) => lane.tasks.length > 0);
 }
 
+/** A lane per block with every task of it, done or not, for the graph that piles nothing. */
+function readWholeLanes(view: View, blocks: ViewBlock[]): Lane[] {
+  return blocks
+    .map((block) => ({
+      key: block.code,
+      label: block.name,
+      tasks: view.tasks.filter((task) => task.block === block.code),
+      done: 0,
+    }))
+    .filter((lane) => lane.tasks.length > 0);
+}
+
+function renderModes(modes: [string, string][]): string {
+  const buttons = modes.map(([mode, label]) => `<button data-g="${mode}">${label}</button>`);
+  return `<span class="seg" role="group">${buttons.join('')}</span>`;
+}
+
 function renderEmpty(text: string): string {
   return `<div class="empty">${LOGO}<p>${escape(text)}</p></div>`;
 }
@@ -123,15 +140,26 @@ function renderPlan(view: View): string {
   const finished = view.blocks.filter((block) => isFinished(block.counts)).length;
   const left = countTasks(view.counts) - view.counts.done;
   const nothingFree = left === 0 ? 'Nothing left here.' : 'Every task left is started or waiting.';
-  const tasksGraph = lanes.length === 0 ? renderEmpty('Every task is done.') : renderTaskGraph(view, lanes, 'plan');
+  const tasksGraph =
+    lanes.length === 0 ? renderEmpty('Every task is done.') : renderTaskGraph(view, lanes, { prefix: 'plan' });
+  const whole = readWholeLanes(view, view.blocks);
+  const wholeGraph =
+    whole.length === 0
+      ? renderEmpty('No tasks yet.')
+      : renderTaskGraph(view, whole, { prefix: 'plan-all', spread: 'step' });
   const note =
-    finished > 0 && lanes.length > 0 ? `<span class="note">${countBlocks(finished)} finished, left out</span>` : '';
-  const seg =
-    '<span class="seg" role="group"><button data-g="tasks">Tasks</button><button data-g="blocks">Blocks</button></span>';
+    finished > 0 && lanes.length > 0
+      ? `<span class="note">${countBlocks(finished)} finished, shown under All</span>`
+      : '';
+  const seg = renderModes([
+    ['tasks', 'To do'],
+    ['all', 'All'],
+    ['blocks', 'Blocks'],
+  ]);
   return `<section class="page" data-route="plan"><div class="hd"><div><div class="eyebrow">Roadmap</div><h1>Whole plan</h1></div>${renderCounts(view.counts)}</div>
 ${renderNow(byId.get(view.free[0] ?? ''), nothingFree)}
 ${renderTabs('plan', `${note}${seg}`)}
-<div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(tasksGraph)}</div><div class="gview" data-g="blocks">${renderGraphPane(renderBlockGraph(view))}</div>${renderLegend()}</div>
+<div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(tasksGraph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div><div class="gview" data-g="blocks">${renderGraphPane(renderBlockGraph(view))}</div>${renderLegend()}</div>
 <div class="tabpane" data-pane="tasks">${renderTable(view.tasks, view)}</div></section>`;
 }
 
@@ -148,7 +176,24 @@ function renderBlockPage(view: View, block: ViewBlock): string {
   ];
   const emptyText = own.length === 0 ? 'No tasks yet.' : `All ${own.length} tasks of ${block.code} are done.`;
   const graph =
-    pending.length === 0 ? renderEmpty(emptyText) : renderTaskGraph(view, lanes, `b-${block.code}`, block.code);
+    pending.length === 0
+      ? renderEmpty(emptyText)
+      : renderTaskGraph(view, lanes, { prefix: `b-${block.code}`, home: block.code });
+  const required = [...new Set(own.flatMap((task) => task.requires))]
+    .flatMap((id) => byId.get(id) ?? [])
+    .filter((task) => task.block !== block.code);
+  const whole: Lane[] = [
+    { key: block.code, label: block.name, tasks: own, done: 0 },
+    ...(required.length > 0 ? [{ key: 'elsewhere', label: 'Other blocks it requires', tasks: required, done: 0 }] : []),
+  ];
+  const wholeGraph =
+    own.length === 0
+      ? renderEmpty('No tasks yet.')
+      : renderTaskGraph(view, whole, { prefix: `b-${block.code}-all`, spread: 'step' });
+  const seg = renderModes([
+    ['tasks', 'To do'],
+    ['all', 'All'],
+  ]);
   const chapter = block.track ? 'Parallel track' : (block.chapter ?? 'Block');
   const waits = block.waitsOn
     .map((code) => `<a class="wchip" href="#/block/${escape(code)}">${escape(code)}</a>`)
@@ -161,8 +206,8 @@ function renderBlockPage(view: View, block: ViewBlock): string {
   );
   return `<section class="page" data-route="block/${escape(block.code)}"><div class="hd"><div><div class="eyebrow">${escape(chapter)}</div><h1><code>${escape(block.code)}</code>${escape(block.name)}${renderStar(block.focus)}</h1></div>${renderCounts(block.counts)}</div>
 ${intro}${waitsLine}${next}
-${renderTabs(`block/${escape(block.code)}`, '')}
-<div class="tabpane" data-pane="tree"><div class="gview on">${renderGraphPane(graph)}</div>${renderLegend()}</div>
+${renderTabs(`block/${escape(block.code)}`, seg)}
+<div class="tabpane" data-pane="tree"><div class="gview" data-g="tasks">${renderGraphPane(graph)}</div><div class="gview" data-g="all">${renderGraphPane(wholeGraph)}</div>${renderLegend()}</div>
 <div class="tabpane" data-pane="tasks">${renderTable(own, view)}</div></section>`;
 }
 
