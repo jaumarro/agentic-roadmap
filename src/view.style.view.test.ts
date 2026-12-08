@@ -58,6 +58,21 @@ describe('VIEW_STYLE', () => {
     expect(faint).toEqual([]);
   });
 
+  it.each([
+    ['light', LIGHT],
+    ['dark', DARK],
+  ])('draws lines, dots and field borders at 3 to 1 or more on the %s theme', (_, theme) => {
+    const drawn = ['--edge', '--field', '--waiting', '--ready', '--started', '--done', '--next', '--risk'];
+    const faint = drawn.flatMap((colour) =>
+      ['--bg', '--card']
+        .filter((surface) => readContrast(readHex(theme, colour), readHex(theme, surface)) < 3)
+        .map((surface) => `${colour} on ${surface}`),
+    );
+
+    expect(drawn.map((colour) => readHex(theme, colour))).not.toContain('');
+    expect(faint).toEqual([]);
+  });
+
   it('colours text with the text colours, not with the brighter ones the dots are filled with', () => {
     const coloured = [...VIEW_STYLE.matchAll(/[^-]color:var\((--(?:ready|started|done|next|risk))\)/g)].map(
       (match) => match[1],
