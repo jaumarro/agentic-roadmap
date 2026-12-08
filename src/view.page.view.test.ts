@@ -60,6 +60,18 @@ describe('renderPage', () => {
     expect(page).toContain('<svg class="tgraph" role="group" aria-label="Tasks by step, with what each requires"');
   });
 
+  it('marks the board in the sidebar with a drawing of its columns, hidden from a screen reader', () => {
+    const board = /<a class="blk" href="#\/board".*?<\/a>/s.exec(page)?.[0] ?? '';
+
+    expect(board).toContain(
+      '<code><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor" aria-hidden="true">',
+    );
+    expect(board.match(/<rect /g)).toHaveLength(3);
+    expect(board).toContain('<span class="bn">Board</span>');
+    expect(page).toContain('<label class="search"><svg width="15" height="15"');
+    expect(page).not.toMatch(/[⌕▦]/);
+  });
+
   it('says it is live only when it follows the plan', () => {
     const still = renderPage(readView(PLAN, []), { name: 'x', nonce: '', live: false });
 
