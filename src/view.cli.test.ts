@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { run } from './cli.ts';
 import { initRoadmap } from './roadmap.repository.ts';
@@ -16,6 +18,16 @@ function plan(): string {
     "name: Getting started\ntasks:\n  - id: GET.1\n    title: First\n    doneWhen: x\n    lines: 1\n    commit: 'abc1234'\n  - id: GET.2\n    title: Second\n    requires: [GET.1]\n    doneWhen: x\n    lines: 1\n",
   );
   return root;
+}
+
+/** The package compiled as `pnpm build` does, inside the repo so the output finds its dependency. */
+function build(): string {
+  const repo = fileURLToPath(new URL('..', import.meta.url));
+  const out = join(repo, 'node_modules', '.cache', 'view-built');
+  rmSync(out, { recursive: true, force: true });
+  const tsc = join(repo, 'node_modules', '.bin', 'tsc');
+  execFileSync(tsc, ['-p', 'tsconfig.build.json', '--outDir', out, '--declaration', 'false'], { cwd: repo });
+  return out;
 }
 
 function capture(args: string[], cwd: string) {
@@ -41,6 +53,16 @@ describe('view', () => {
       text: 'view --html prints the page and serves nothing, so it takes neither --open nor --port.\n',
     });
   });
+
+  it('prints a page whose script parses, built as the package ships it', () => {
+    const built = build();
+
+    const html = execFileSync('node', [join(built, 'cli.js'), 'view', '--html'], { cwd: plan(), encoding: 'utf8' });
+    const script = /<script nonce="[^"]*">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
+
+    expect(script).not.toBe('');
+    expect(() => new Script(script)).not.toThrow();
+  }, 60_000);
 
   it('refuses a port that is not one', () => {
     expect(capture(['view', '--port', 'http'], plan())).toEqual({
