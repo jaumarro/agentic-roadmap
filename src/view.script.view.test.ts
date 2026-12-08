@@ -179,6 +179,24 @@ describe('VIEW_SCRIPT', () => {
     expect(window.document.querySelector('.gview.on')?.getAttribute('data-g')).toBe('tasks');
   });
 
+  it('tells a screen reader which choices are on and how the table is sorted', () => {
+    const window = open();
+    const readPressed = (selector: string): (string | null)[] =>
+      [...window.document.querySelectorAll(selector)].map((each) => each.getAttribute('aria-pressed'));
+    expect(readPressed('.seg [data-g]')).toEqual(['true', 'false']);
+    expect(readPressed('button[data-lines]')).toEqual(['true', 'false']);
+
+    click(window, '[data-filter="ready"]');
+    click(window, '[data-filter-critical]');
+    click(window, '[data-sort="id"]');
+    click(window, '[data-sort="id"]');
+
+    expect(readPressed('[data-filter]')).toEqual(['false', 'true']);
+    expect(readPressed('[data-filter-critical]')).toEqual(['true']);
+    expect(window.document.querySelector('[data-sort="id"]')?.getAttribute('aria-sort')).toBe('descending');
+    expect(window.document.querySelector('[data-sort="wave"]')?.hasAttribute('aria-sort')).toBe(false);
+  });
+
   it('remembers the graph chosen, tasks or blocks', () => {
     const window = open();
     expect(window.document.querySelector('.gview.on')?.getAttribute('data-g')).toBe('tasks');

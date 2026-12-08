@@ -52,6 +52,14 @@ describe('renderPage', () => {
     expect(page.match(/<template id="tip:/g)).toHaveLength(3);
   });
 
+  it('names what a placeholder or a picture alone would not: its two inputs, its tab panels and its graphs', () => {
+    expect(page).toContain('<input id="search" type="search" aria-label="Find a task or block"');
+    expect(page).toContain('<input class="fil" id="filter" aria-label="Filter blocks"');
+    expect(page.match(/role="tabpanel" aria-label="(Tree|Tasks)"/g)).toHaveLength(6);
+    expect(page).toContain('<svg class="tgraph" role="group" aria-label="Tasks by wave, with what each requires"');
+    expect(page).toContain('<svg class="tgraph" role="group" aria-label="Tasks by step, with what each requires"');
+  });
+
   it('says it is live only when it follows the plan', () => {
     const still = renderPage(readView(PLAN, []), { name: 'x', nonce: '', live: false });
 
