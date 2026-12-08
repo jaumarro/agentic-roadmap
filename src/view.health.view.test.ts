@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Estimates } from './health.estimates.service.ts';
 import type { ViewHealth, ViewNotice } from './view.health.service.ts';
 import { renderAlerts, renderCallouts, renderHealthPage } from './view.health.view.ts';
 
@@ -7,9 +8,21 @@ const ON_TASK: ViewNotice = { kind: 'problem', text: 'GET.2 is too big', task: '
 const ON_BLOCK: ViewNotice = { kind: 'warning', text: `the focus names ${HOSTILE}`, task: null, block: 'GET' };
 const ON_PLAN: ViewNotice = { kind: 'problem', text: 'The plan is a queue', task: null, block: null };
 
-function health(notices: ViewNotice[], tasksLeft = 3): ViewHealth {
+const NONE: Estimates = { tasks: 0, estimated: 0, added: 0, ratio: null, blocks: [] };
+const SOME: Estimates = {
+  tasks: 3,
+  estimated: 100,
+  added: 124,
+  ratio: 1.24,
+  blocks: [
+    { block: 'GET', tasks: 2, estimated: 60, added: 90, ratio: 1.5 },
+    { block: HOSTILE, tasks: 1, estimated: 40, added: 34, ratio: 0.85 },
+  ],
+};
+
+function health(notices: ViewNotice[], tasksLeft = 3, estimates = NONE): ViewHealth {
   const criticalPath = { lines: 410, tasks: ['GET.1', 'GET.2'] };
-  return { tasksLeft, workLeft: 420, criticalPath, parallelism: 1.024, width: 2, readyNow: 1, notices };
+  return { tasksLeft, workLeft: 420, criticalPath, parallelism: 1.024, width: 2, readyNow: 1, estimates, notices };
 }
 
 describe('renderHealthPage', () => {
@@ -41,6 +54,26 @@ describe('renderHealthPage', () => {
     ['a plan all done', health([], 0), 'Everything is done: there is no plan left to measure.'],
   ])('says so plainly for %s', (_, calm, text) => {
     expect(renderHealthPage(calm)).toContain(`<p class="calm">${text}</p>`);
+  });
+
+  it('gives the plan’s estimates in health’s words, and each block’s ratio leading to its page', () => {
+    const measured = renderHealthPage(health([], 3, SOME));
+
+    expect(measured).toContain('<b>Estimates</b><p class="said">3 tasks closed added 1.2× the lines estimated</p>');
+    expect(measured).toContain('<a class="lead" href="#/block/GET"><code>GET</code> 1.5×</a>');
+    expect(measured).toContain('<code>&lt;img src=x onerror=alert(1)&gt;</code> 0.8×</a>');
+    expect(measured).not.toContain('<img');
+  });
+
+  it('says so in one line when no closed task tells how the estimates held', () => {
+    const none = '<b>Estimates</b><p class="calm">Nothing to compare: no closed task has both a size in lines and';
+
+    expect(page).toContain(none);
+    expect(page.match(/<b>Estimates<\/b>/g)).toHaveLength(1);
+  });
+
+  it('still gives the estimates of a plan all done, which is when every one of them is in', () => {
+    expect(renderHealthPage(health([], 0, SOME))).toContain('3 tasks closed added 1.2× the lines estimated');
   });
 });
 

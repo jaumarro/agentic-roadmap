@@ -52,4 +52,16 @@ describe('readViewHealth', () => {
 
     expect(readViewHealth({ blocks, warnings: { blockSize: [1, 25] } }).notices).toEqual([]);
   });
+
+  it('measures the estimates of the closed tasks by the lines their commits added, and none without them', () => {
+    const closed = [{ ...task('GET.1', [], 40), commit: 'abc1234' }, task('GET.2')];
+    const roadmap = { blocks: [{ code: 'GET', name: 'Get', tasks: closed }] };
+    const figures = { tasks: 1, estimated: 40, added: 60, ratio: 1.5 };
+
+    expect(readViewHealth(roadmap, new Map([['abc1234', 60]])).estimates).toEqual({
+      ...figures,
+      blocks: [{ block: 'GET', ...figures }],
+    });
+    expect(readViewHealth(roadmap).estimates).toMatchObject({ tasks: 0, ratio: null, blocks: [] });
+  });
 });
