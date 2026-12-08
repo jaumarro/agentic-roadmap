@@ -4,9 +4,15 @@ import type { Roadmap } from './roadmap.model.ts';
 
 /**
  * Something the plan's reader should know, in the words `health` or `check` say it in, with the task or the block it is
- * about when it names one. A problem is from `health`; a warning is one of `check`'s, which does not fail it.
+ * about when it names one. A problem is from `health`; a warning is one of `check`'s, which does not fail it; an error
+ * is one `check` refuses the plan for, so a plan with one is not drawn and only its errors are shown.
  */
-export type ViewNotice = { kind: 'problem' | 'warning'; text: string; task: string | null; block: string | null };
+export type ViewNotice = {
+  kind: 'error' | 'problem' | 'warning';
+  text: string;
+  task: string | null;
+  block: string | null;
+};
 
 /** What `health` and `check` say of the plan, as the viewer shows it: the shape in figures, then the notices. */
 export type ViewHealth = {
