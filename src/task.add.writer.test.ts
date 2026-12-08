@@ -188,6 +188,18 @@ describe('add', () => {
     expect(capture(['add', 'GET', 'Here again', ...ADD], root).text).toMatch(/^Added GET\.5 /);
   });
 
+  it('never gives out again the id of a task deleted from the plan', () => {
+    const root = repo();
+    const file = join(root, 'roadmap', 'GET.yaml');
+    const before = readFileSync(file, 'utf8');
+    capture(['add', 'GET', 'Soon gone', ...ADD], root);
+    git(root, 'commit', '-qam', 'docs: plan it');
+    writeFileSync(file, before);
+    git(root, 'commit', '-qam', 'docs: drop it');
+
+    expect(capture(['add', 'GET', 'After it', ...ADD], root).text).toMatch(/^Added GET\.4 /);
+  });
+
   it('gives two branches adding to the same block different ids, and the plan stays sound once both merge', () => {
     const root = repo();
 
