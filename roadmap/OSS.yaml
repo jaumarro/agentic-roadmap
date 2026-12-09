@@ -35,7 +35,7 @@ tasks:
     doneWhen: CI is green on ubuntu, windows and macos, or the README says which it supports
     lines: 60
     risky: true
-    commit: '470a706'
+    commit: 'b0881f0'
   - id: OSS.8
     title: Drop a task from the plan with a command
     doneWhen: drop <ID> removes a task nothing requires and that is not done, refuses the rest with the reason, and docs and skill describe it
