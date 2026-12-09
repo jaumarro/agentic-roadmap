@@ -60,3 +60,7 @@ tasks:
     requires: [OSS.2, OSS.1]
     doneWhen: the README opens the same for one person as for several sessions and ends with how to contribute and report
     lines: doc
+  - id: OSS.13
+    title: Run on Windows, fixing the paths it prints and the hook line, with the tests passing there
+    doneWhen: CI is green on windows-latest and the README no longer says Windows is untested
+    lines: 150
