@@ -57,7 +57,7 @@ Next: LOG.1 · Sign in with email
 
 ## Get started
 
-Requires Node 20 or later. In an existing Git repo, install it as a dev dependency:
+Requires Node 20 or later. It is tested on Linux and macOS; Windows is untested. In an existing Git repo, install it as a dev dependency:
 
 ```bash
 pnpm add -D agentic-roadmap
