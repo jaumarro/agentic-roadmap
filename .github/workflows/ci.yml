@@ -4,8 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-  # The release runs these same checks before it publishes.
+  # The release runs these same checks before it publishes, on the systems it names.
   workflow_call:
+    inputs:
+      os:
+        description: The systems the suite runs on, as a JSON list of runner labels.
+        type: string
+        default: '["ubuntu-latest", "macos-latest"]'
 
 permissions:
   contents: read
@@ -20,7 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # A push and a pull request give no input, and run on both.
+        os: ${{ fromJSON(inputs.os || '["ubuntu-latest", "macos-latest"]') }}
         node: [22, 24]
     runs-on: ${{ matrix.os }}
     steps:
