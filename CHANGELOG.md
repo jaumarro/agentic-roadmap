@@ -8,6 +8,8 @@ version may break the YAML, a command or its `--json` output, and a patch never 
 - `add <BLOCK> <TITLE> … --new-block NAME` starts a block the plan does not have and adds its first task in one
   command. It is refused for a block the plan has, and a task that is refused leaves no block behind. `add` to a block
   that is missing now says so with the flag to pass.
+- `view` keeps a lane in the plan's graph for a block with no tasks yet, marked «no tasks yet», so a block just started
+  shows before its first task. A plan of such blocks alone draws them, where it said every task was done.
 
 ## 0.8.0
 
