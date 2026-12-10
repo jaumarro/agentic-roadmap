@@ -34,8 +34,10 @@ Commands:
                              --against, each figure against that branch's plan and what got worse; --strict fails
                              on any problem, or with --against on anything worse; --sessions adds how long N
                              sessions take to work the plan and how much of that time they sit idle
-  add <BLOCK> <TITLE> --done-when TEXT --lines N|doc [--requires ID,ID] [--ref TEXT] | --from FILE|-
+  add <BLOCK> <TITLE> --done-when TEXT --lines N|doc [--requires ID,ID] [--ref TEXT] [--new-block NAME] | --from FILE|-
                              --ref says where the task is specified, as a link or a section of a document
+                             --new-block starts the block first, under that name, as add-block does; for a block
+                             the plan has it is refused, and a task refused leaves no block behind
                              --from adds every row of the table under <!-- roadmap --> in a Markdown plan
                              (Key | Block | Task | Requires | Done when | Lines, and Ref if wanted), all or none
                              add a task with the next free id, here and on every local branch
@@ -88,6 +90,7 @@ const OPTIONS = {
   'done-when': { type: 'string' },
   lines: { type: 'string' },
   ref: { type: 'string' },
+  'new-block': { type: 'string' },
   add: { type: 'string' },
   drop: { type: 'string' },
   keep: { type: 'string' },
@@ -118,7 +121,7 @@ const FLAGS: Record<string, string[]> = {
   graph: ['mermaid', 'json', 'all'],
   view: ['port', 'open', 'html'],
   health: ['json', 'strict', 'against', 'sessions'],
-  add: ['requires', 'done-when', 'lines', 'ref', 'from'],
+  add: ['requires', 'done-when', 'lines', 'ref', 'from', 'new-block'],
   requires: ['add', 'drop'],
   split: ['done-when', 'lines', 'keep'],
 };
@@ -168,6 +171,7 @@ export type Command = {
   doneWhen: string | undefined;
   lines: string | undefined;
   ref: string | undefined;
+  newBlock: string | undefined;
   add: string | undefined;
   drop: string | undefined;
   keep: string | undefined;
@@ -250,6 +254,7 @@ export function readCommand(args: string[], env: Record<string, string | undefin
     doneWhen: values['done-when'],
     lines: values.lines,
     ref: values.ref,
+    newBlock: values['new-block'],
     add: values.add,
     drop: values.drop,
     keep: values.keep,

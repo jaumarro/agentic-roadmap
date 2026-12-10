@@ -45,7 +45,7 @@ import { measureEstimates } from './health.estimates.service.ts';
 import { measureHealth } from './health.service.ts';
 import { simulateSessions } from './health.sessions.service.ts';
 import { installMergeDriver, runMergeDriver } from './merge-driver.installer.ts';
-import { addBlock } from './block.writer.ts';
+import { addBlock, addBlockUndoably } from './block.writer.ts';
 import { readChapterOf } from './chapters.service.ts';
 import { installSkill } from './skill.installer.ts';
 import { listRows, measureProgress, sortByWave, STATES } from './query.service.ts';
@@ -141,9 +141,28 @@ function addFrom(root: string, from: string, out: Io['out']): void {
 }
 
 /** Adds a task with the id the tool picks; the plan is checked with it before anything is written. */
+/** What to tell of a block no chapter holds, which next and free pass over; nothing of any other. */
+function describeChapterless(roadmap: Roadmap, code: string): string {
+  if (readChapterOf(roadmap)?.get(code) !== null) return '';
+  return `${code} is in no chapter, so next and free leave it out: add it to one in roadmap.yaml, or focus it.\n`;
+}
+
+/** The plan with block `code` started under `name`, and how to take the block out again. */
+function startBlock(root: string, roadmap: Roadmap, code: string, name: string): { plan: Roadmap; undo: () => void } {
+  if (roadmap.blocks.some((block) => block.code === code)) {
+    throw new RoadmapError(`The plan already has ${code}: leave --new-block out to add to it.`);
+  }
+  const readOthers = () => readElsewhere(root, code, listAllBranches(root));
+  const undo = addBlockUndoably(root, roadmap, code, name.trim(), readOthers);
+  return { plan: readRoadmap(root), undo };
+}
+
 function add(root: string, command: Command, out: Io['out']): void {
   if (command.from !== undefined) {
     if (command.operands.length > 0) throw new RoadmapError('add takes a block and a title, or --from, not both.');
+    if (command.newBlock !== undefined) {
+      throw new RoadmapError('--new-block goes with a block and a title, not with --from.');
+    }
     addFrom(root, command.from, out);
     return;
   }
@@ -158,14 +177,28 @@ function add(root: string, command: Command, out: Io['out']): void {
   const required = readIds(command.requires);
   if (command.ref?.trim() === '') throw new RoadmapError('--ref needs text: a link, or a section of a document.');
   const ref = command.ref === undefined ? {} : { ref: command.ref.trim() };
-  const roadmap = readSoundRoadmap(root);
-  const id = readNextId(roadmap, code, readTaken(root, code, listAllBranches(root)));
+  const before = readSoundRoadmap(root);
+  const isNew = !before.blocks.some((block) => block.code === code);
+  if (isNew && command.newBlock === undefined) {
+    throw new RoadmapError(`No block ${code} in this roadmap: start it here with --new-block "Its name".`);
+  }
+  const started = command.newBlock === undefined ? undefined : startBlock(root, before, code, command.newBlock);
+  const roadmap = started?.plan ?? before;
   const task = { title: title.trim(), requires: required, doneWhen: command.doneWhen.trim(), lines, ...ref };
-  addTask(root, roadmap, code, id, task);
+  let id: string;
+  try {
+    id = readNextId(roadmap, code, readTaken(root, code, listAllBranches(root)));
+    addTask(root, roadmap, code, id, task);
+  } catch (error) {
+    started?.undo();
+    throw error;
+  }
   const added = readRoadmap(root);
   syncAfterChange(root, added, `Added ${id}.`);
+  if (started !== undefined) out(`Started ${code} in ${ROADMAP_DIR}/${code}.yaml.\n`);
   out(`Added ${id} · ${title.trim()} to ${ROADMAP_DIR}/${code}.yaml.\n`);
-  out(renderDelta(compareHealth('before', measureHealth(roadmap), measureHealth(added))));
+  if (started !== undefined) out(describeChapterless(added, code));
+  out(renderDelta(compareHealth('before', measureHealth(before), measureHealth(added))));
 }
 
 function readIds(given: string | undefined): string[] {
@@ -630,11 +663,7 @@ export function run(args: string[], io: Io): number {
         io.out(
           `Started ${code} in ${file}. Add its tasks with add ${code} "…", then commit it as «docs: plan ${code}».\n`,
         );
-        if (readChapterOf(after)?.get(code) === null) {
-          io.out(
-            `${code} is in no chapter, so next and free leave it out: add it to one in roadmap.yaml, or focus it.\n`,
-          );
-        }
+        io.out(describeChapterless(after, code));
         return 0;
       }
       case 'requires': {
