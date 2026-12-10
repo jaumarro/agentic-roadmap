@@ -16,6 +16,10 @@ concurrency:
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml
+    with:
+      # main's CI ran the suite on macOS for this commit already; here a macOS runner that never comes would hold a
+      # version back that is otherwise ready.
+      os: '["ubuntu-latest"]'
 
   publish:
     needs: checks
