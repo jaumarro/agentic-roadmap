@@ -1,7 +1,8 @@
 # Releasing
 
-A GitHub release for a tag `vX.Y.Z` publishes that version to npm from the `Release` workflow, after the same checks
-as CI. npm trusts that workflow by name, so no npm token is kept anywhere, and the package carries provenance for the
+A GitHub release for a tag `vX.Y.Z` publishes that version to npm from the `Release` workflow, after CI's checks on
+Linux. The suite on macOS is CI's on `main`, which is why the first step asks for it green: the release does not wait
+for a macOS runner. npm trusts that workflow by name, so no npm token is kept anywhere, and the package carries provenance for the
 commit it was built from.
 
 ## Each release
