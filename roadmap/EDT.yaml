@@ -17,3 +17,7 @@ tasks:
     title: Close a task as not done, with the reason, so the decision stays in the plan
     doneWhen: a command marks an open task as won't do with a reason, health and next stop counting it, tasks requiring it are refused or told, and format, CLI docs and skill describe it
     lines: 120
+  - id: EDT.4
+    title: Start a missing block from add, with the name given
+    doneWhen: add PAY "Checkout" --new-block "Payments" starts PAY and adds PAY.1 in one command, leaves nothing behind when the task is refused, and refuses the flag for a block the plan has
+    lines: 120
