@@ -134,6 +134,11 @@ export function renderTaskGraph(
     (lane) =>
       `<g class="lane"><line x1="16" x2="${layout.width - 16}" y1="${lane.top}" y2="${lane.top}"/><text class="laneh" x="20" y="${lane.top + 20}">${escape(lane.key)}</text><text class="lanen" x="20" y="${lane.top + 36}">${escape(shorten(lane.label))}</text></g>`,
   );
+  const bareMarks = layout.lanes.flatMap((lane) =>
+    lane.bare === null
+      ? []
+      : [`<text class="lanee" x="${lane.bare.x}" y="${lane.bare.y + 4}" text-anchor="middle">no tasks yet</text>`],
+  );
 
   const taskWires = view.edges.flatMap((edge): Wire[] => {
     const from = shown(edge.from);
@@ -171,7 +176,7 @@ export function renderTaskGraph(
     const task = byId.get(id);
     return task === undefined ? [] : [renderNode(task, at)];
   });
-  return `<svg class="tgraph" role="group" aria-label="Tasks by ${spread}, with what each requires" data-graph="${escape(prefix)}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" data-width="${layout.width}" data-height="${layout.height}">${renderMarkers(prefix)}${headers.join('')}${laneMarks.join('')}<g class="edges is-free">${free.join('')}</g><g class="edges is-square">${square.join('')}</g>${piles.join('')}${nodes.join('')}</svg>`;
+  return `<svg class="tgraph" role="group" aria-label="Tasks by ${spread}, with what each requires" data-graph="${escape(prefix)}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" data-width="${layout.width}" data-height="${layout.height}">${renderMarkers(prefix)}${headers.join('')}${laneMarks.join('')}${bareMarks.join('')}<g class="edges is-free">${free.join('')}</g><g class="edges is-square">${square.join('')}</g>${piles.join('')}${nodes.join('')}</svg>`;
 }
 
 /** The blocks as cards, in columns by the chain of blocks each waits on, with an arrow for each wait. */
