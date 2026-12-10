@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -268,5 +268,68 @@ describe('add', () => {
     expect(code).toBe(1);
     expect(text).toContain(message);
     expect(readFileSync(join(root, 'roadmap', 'GET.yaml'), 'utf8')).toBe(before);
+  });
+});
+
+function config(root: string): string {
+  return readFileSync(join(root, 'roadmap', 'roadmap.yaml'), 'utf8');
+}
+
+describe('add --new-block', () => {
+  it('starts the block under the name given and adds its first task, in one command', () => {
+    const root = repo();
+
+    const { code, text } = capture(['add', 'PAY', 'Checkout', '--new-block', ' Payments ', ...ADD], root);
+
+    expect(code).toBe(0);
+    expect(text).toMatch(/^Started PAY in roadmap\/PAY\.yaml\.\nAdded PAY\.1 · Checkout to roadmap\/PAY\.yaml\.\n/);
+    expect(readRoadmap(root).blocks.at(-1)).toMatchObject({
+      code: 'PAY',
+      name: 'Payments',
+      tasks: [{ id: 'PAY.1', title: 'Checkout' }],
+    });
+  });
+
+  it('leaves no block behind when the task is refused', () => {
+    const root = repo();
+    const before = config(root);
+
+    const { code, text } = capture(
+      ['add', 'PAY', 'Checkout', '--new-block', 'Payments', '--requires', 'GET.9', ...ADD],
+      root,
+    );
+
+    expect(code).toBe(1);
+    expect(text).toContain('Not added: PAY.1 requires GET.9, which no task has');
+    expect(existsSync(join(root, 'roadmap', 'PAY.yaml'))).toBe(false);
+    expect(config(root)).toBe(before);
+  });
+
+  it.each([
+    [
+      ['add', 'GET', 'X', '--new-block', 'Again', ...ADD],
+      'The plan already has GET: leave --new-block out to add to it.',
+    ],
+    [['add', 'pay', 'X', '--new-block', 'Payments', ...ADD], 'pay is no block code'],
+    [['add', 'PAY', 'X', '--new-block', ' ', ...ADD], "Say the block's name"],
+    [
+      ['add', '--from', 'plan.md', '--new-block', 'Payments'],
+      '--new-block goes with a block and a title, not with --from.',
+    ],
+  ])('refuses %j and changes nothing', (args, message) => {
+    const root = repo();
+    const before = config(root);
+
+    const { code, text } = capture(args, root);
+
+    expect(code).toBe(1);
+    expect(text).toContain(message);
+    expect(config(root)).toBe(before);
+  });
+
+  it('says how to start a block that is missing, when the flag is left out', () => {
+    expect(capture(['add', 'PAY', 'X', ...ADD], repo()).text).toBe(
+      'No block PAY in this roadmap: start it here with --new-block "Its name".\n',
+    );
   });
 });
