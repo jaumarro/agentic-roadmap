@@ -21,3 +21,4 @@ tasks:
     title: Start a missing block from add, with the name given
     doneWhen: add PAY "Checkout" --new-block "Payments" starts PAY and adds PAY.1 in one command, leaves nothing behind when the task is refused, and refuses the flag for a block the plan has
     lines: 120
+    commit: '8ddcfc3'

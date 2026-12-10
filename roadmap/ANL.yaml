@@ -90,3 +90,4 @@ tasks:
     title: Keep a lane in the viewer for a block with no tasks yet
     doneWhen: a block started with add-block shows in the plan's graph as a lane marked as having no tasks, under To do and under All
     lines: 70
+    commit: 'bf065e8'
