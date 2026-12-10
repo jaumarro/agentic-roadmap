@@ -64,6 +64,26 @@ export function addBlock(
   return file;
 }
 
+/**
+ * Starts block `code` as addBlock does, and hands back how to take it out again, for a caller whose next step may be
+ * refused: the block's file goes and roadmap.yaml reads as it did.
+ */
+export function addBlockUndoably(
+  root: string,
+  roadmap: Roadmap,
+  code: string,
+  name: string,
+  readOthers: () => string[],
+): () => void {
+  const configName = `${ROADMAP_DIR}/${CONFIG_FILE}`;
+  const before = readFileSync(join(root, configName), 'utf8');
+  const file = addBlock(root, roadmap, code, name, readOthers);
+  return () => {
+    rmSync(join(root, file));
+    writeInside(root, configName, before);
+  };
+}
+
 function readWriteError(name: string, error: unknown): RoadmapError {
   return error instanceof RoadmapError ? error : new RoadmapError(`Could not write ${name}: ${readCode(error)}.`);
 }
