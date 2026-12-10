@@ -19,6 +19,11 @@ const PLAN: Roadmap = {
 
 const page = renderPage(readView(PLAN, []), { name: HOSTILE, nonce: 'n0nce', live: true });
 
+/** The codes of the lanes a graph draws, top first. */
+function lanesOf(svg: string | undefined): (string | undefined)[] {
+  return [...(svg ?? '').matchAll(/class="laneh"[^>]*>(\w+)</g)].map((lane) => lane[1]);
+}
+
 describe('renderPage', () => {
   it('escapes every string the plan and the branches bring, wherever it lands', () => {
     const plan: Roadmap = {
@@ -197,6 +202,33 @@ describe('renderPage', () => {
 
     expect(empty).not.toContain('<details class="fold">');
     expect(empty).toContain('No tasks yet.');
+  });
+
+  it('keeps a lane in the plan graph for a block with no tasks, and none under To do for a finished one', () => {
+    const blocks = [
+      { code: 'OLD', name: 'Old', tasks: [{ ...task('OLD.1', 'One'), commit: 'abc1234' }] },
+      { code: 'GET', name: 'Get', tasks: [task('GET.1', 'One')] },
+      { code: 'EMP', name: 'Empty', tasks: [] },
+    ];
+    const shown = renderPage(readView({ blocks }, []), { name: 'x', nonce: 'n', live: false });
+    const graph = (prefix: string) =>
+      shown.split('<svg class="tgraph"').find((svg) => svg.includes(`data-graph="${prefix}"`));
+
+    expect(lanesOf(graph('plan'))).toEqual(['GET', 'EMP']);
+    expect(lanesOf(graph('plan-all'))).toEqual(['OLD', 'GET', 'EMP']);
+    expect(graph('plan')?.match(/no tasks yet/g)).toHaveLength(1);
+    expect(graph('plan-all')?.match(/no tasks yet/g)).toHaveLength(1);
+  });
+
+  it('draws the bare lanes of a plan that has blocks and no task yet', () => {
+    const bare = renderPage(readView({ blocks: [{ code: 'EMP', name: 'Empty', tasks: [] }] }, []), {
+      name: 'x',
+      nonce: 'n',
+      live: false,
+    });
+
+    expect(bare).toContain('data-graph="plan"');
+    expect(bare).not.toContain('Every task is done.');
   });
 });
 

@@ -65,6 +65,26 @@ describe('placeTasks', () => {
     expect(early?.top).toBe((late?.top ?? 0) + (late?.height ?? 0));
     expect(layout.height).toBeGreaterThan((early?.top ?? 0) + (early?.height ?? 0));
   });
+
+  it('gives a lane with no task, done or left, a row of its own and a place to say so, under the first wave', () => {
+    const layout = placeTasks([
+      { key: 'AAA', label: 'A', tasks: tasksOf('AAA'), done: 1 },
+      { key: 'NEW', label: 'New', tasks: [], done: 0 },
+    ]);
+    const [full, bare] = layout.lanes;
+
+    expect(full?.bare).toBeNull();
+    expect(bare).toMatchObject({ top: (full?.top ?? 0) + (full?.height ?? 0), height: ROW_PX, pile: null });
+    expect(bare?.bare).toEqual({ x: layout.columns[1]?.x, y: (bare?.top ?? 0) + ROW_PX / 2 });
+  });
+
+  it('is a column wide when every lane is bare, so there is room to say so', () => {
+    const layout = placeTasks([{ key: 'NEW', label: 'New', tasks: [], done: 0 }]);
+
+    expect(layout.columns).toEqual([]);
+    expect(layout.width).toBeGreaterThan(COLUMN_PX);
+    expect(layout.lanes[0]?.bare?.x).toBeLessThan(layout.width);
+  });
 });
 
 describe('placeTasks, ordering a stack', () => {
