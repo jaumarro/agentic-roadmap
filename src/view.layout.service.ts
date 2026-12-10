@@ -6,8 +6,19 @@ export type Lane = { key: string; label: string; tasks: ViewTask[]; done: number
 /** A position in the graph's own pixels, before any zoom. */
 export type Point = { x: number; y: number };
 
-/** A lane where it sits: its top and height, and its pile's centre when it has done tasks. */
-export type PlacedLane = { key: string; label: string; top: number; height: number; pile: Point | null; done: number };
+/**
+ * A lane where it sits: its top and height, its pile's centre when it has done tasks, and where to say it has no tasks
+ * when it has none, done or left.
+ */
+export type PlacedLane = {
+  key: string;
+  label: string;
+  top: number;
+  height: number;
+  pile: Point | null;
+  done: number;
+  bare: Point | null;
+};
 
 /** Where the task graph puts everything; tasks map to their dot's centre. */
 export type TaskLayout = {
@@ -24,6 +35,7 @@ export const COLUMN_PX = 210;
 /** A stacked task's height: its id above the dot and its title below. */
 export const ROW_PX = 92;
 const LABELS_PX = 110;
+const FIRST_COLUMN_X = LABELS_PX + COLUMN_PX / 2;
 const HEADER_PX = 56;
 const END_PX = 40;
 
@@ -77,7 +89,8 @@ export function placeTasks(lanes: Lane[], spread: Spread = 'wave'): TaskLayout {
   );
   const labels = [...(piles ? ['done'] : []), ...waves.map((wave) => `${spread} ${wave}`)];
   const columns = labels.map((label, at) => ({ label, x: LABELS_PX + COLUMN_PX * (at + 0.5) }));
-  const columnOf = (wave: number) => (piles ? 1 : 0) + waves.indexOf(wave);
+  const firstWave = piles ? 1 : 0;
+  const columnOf = (wave: number) => firstWave + waves.indexOf(wave);
 
   const tasks = new Map<string, Point>();
   const placed: PlacedLane[] = [];
@@ -92,12 +105,15 @@ export function placeTasks(lanes: Lane[], spread: Spread = 'wave'): TaskLayout {
     for (const [column, stacked] of own) stacks.push({ column, top, x: columns[column]?.x ?? 0, tasks: stacked });
     const height = ROW_PX * Math.max(1, ...[...own.values()].map((stacked) => stacked.length));
     const pile = lane.done > 0 ? { x: columns[0]?.x ?? 0, y: top + ROW_PX / 2 } : null;
-    placed.push({ key: lane.key, label: lane.label, top, height, pile, done: lane.done });
+    const isBare = lane.tasks.length === 0 && lane.done === 0;
+    const bare = isBare ? { x: columns[firstWave]?.x ?? FIRST_COLUMN_X, y: top + ROW_PX / 2 } : null;
+    placed.push({ key: lane.key, label: lane.label, top, height, pile, done: lane.done, bare });
     top += height;
   }
   untangle(stacks, tasks);
   return {
-    width: LABELS_PX + COLUMN_PX * columns.length + END_PX,
+    // A graph of bare lanes alone has no column, and still needs one's width to say so in.
+    width: LABELS_PX + COLUMN_PX * Math.max(1, columns.length) + END_PX,
     height: top + END_PX,
     columns,
     lanes: placed,

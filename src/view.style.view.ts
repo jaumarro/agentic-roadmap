@@ -135,7 +135,7 @@ main{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
 .tgraph text{font-family:var(--mono)}
 .colh{font-size:10px;font-weight:600;letter-spacing:.12em;fill:var(--muted)}
 .lane line{stroke:var(--line);stroke-dasharray:2 6}
-.laneh{font-size:11px;font-weight:700;fill:var(--ink2)}.lanen{font-size:10.5px;fill:var(--muted);font-family:var(--sans)!important}
+.laneh{font-size:11px;font-weight:700;fill:var(--ink2)}.lanen{font-size:10.5px;fill:var(--muted);font-family:var(--sans)!important}.lanee{font-size:11.5px;fill:var(--muted);font-style:italic;font-family:var(--sans)!important}
 .edge{fill:none;stroke:var(--edge);stroke-width:1.5;transition:opacity var(--t-dim),stroke var(--t-dim),stroke-width var(--t-dim)}
 .edge.is-critical{stroke:var(--ink);stroke-width:2.4}
 .edge.pile-edge{stroke-dasharray:3 4;opacity:.7}

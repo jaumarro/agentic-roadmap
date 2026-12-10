@@ -105,27 +105,26 @@ function renderGraphPane(graph: string): string {
   return `<div class="canvas" tabindex="-1">${graph}</div>`;
 }
 
+/** A lane per block with tasks left, and per block with no task yet: a block just started shows, a finished one not. */
 function readLanes(view: View, blocks: ViewBlock[]): Lane[] {
   return blocks
+    .filter((block) => !isFinished(block.counts))
     .map((block) => ({
       key: block.code,
       label: block.name,
       tasks: view.tasks.filter((task) => task.block === block.code && task.state !== 'done'),
       done: block.counts.done,
-    }))
-    .filter((lane) => lane.tasks.length > 0);
+    }));
 }
 
 /** A lane per block with every task of it, done or not, for the graph that piles nothing. */
 function readWholeLanes(view: View, blocks: ViewBlock[]): Lane[] {
-  return blocks
-    .map((block) => ({
-      key: block.code,
-      label: block.name,
-      tasks: view.tasks.filter((task) => task.block === block.code),
-      done: 0,
-    }))
-    .filter((lane) => lane.tasks.length > 0);
+  return blocks.map((block) => ({
+    key: block.code,
+    label: block.name,
+    tasks: view.tasks.filter((task) => task.block === block.code),
+    done: 0,
+  }));
 }
 
 function renderModes(modes: [string, string][]): string {
