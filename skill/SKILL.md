@@ -116,6 +116,9 @@ Use `add` for individual tasks:
 agentic-roadmap add LOG "Sign out" --done-when "the button signs out" --lines 20 --requires LOG.1
 ```
 
+For the first task of a block the plan does not have yet, add `--new-block "<name>"`: it starts the block and adds the
+task in one command. Leave it out for a block that exists.
+
 Let `add` allocate IDs and `close` write commits. Do not write IDs or commits by hand.
 For an existing plan, create blocks, convert its tasks to the table above and use `add --from`. For completed work worth
 preserving, add the task and close it with a verified commit, dependencies first. Leave out completed work when its

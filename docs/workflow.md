@@ -60,7 +60,8 @@ continues to see tasks as unfinished until their plan changes merge.
 
 ## Plan new work
 
-Start a block with `agentic-roadmap add-block LOG "Login"`. Add individual tasks with `add`, or import a whole table:
+Start a block with `agentic-roadmap add-block LOG "Login"`, or along with its first task by giving `add` the name as
+`--new-block "Login"`. Add individual tasks with `add`, or import a whole table:
 
 ```markdown
 <!-- roadmap -->

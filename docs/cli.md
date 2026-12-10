@@ -32,7 +32,9 @@ accept it. Writes produce human-readable output.
 | `render`                                                                 | Writes the Markdown copy; uses `docs/roadmap.md` if no `markdown:` is configured   |
 
 Names and titles containing spaces need shell quotes. `--lines` is a positive whole number estimating logic, excluding
-tests, or `doc`. `add` also takes `--ref TEXT`, a link or a section of a document where the task is specified. `add` has
+tests, or `doc`. `add` also takes `--ref TEXT`, a link or a section of a document where the task is specified, and
+`--new-block NAME`, which starts the block under that name before adding its first task, as `add-block` would. It is
+refused for a block the plan already has and with `--from`, and a task that is refused leaves no block behind. `add` has
 no `--risky` flag: use the table's ⚠︎ marker or edit the task's YAML. See the
 [table format](workflow.md#plan-new-work) and [YAML fields](format.md).
 

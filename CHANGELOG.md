@@ -3,6 +3,12 @@
 Each version's changes, newest first. The version follows [semver](https://semver.org): while it is 0.x, a minor
 version may break the YAML, a command or its `--json` output, and a patch never does.
 
+## Unreleased
+
+- `add <BLOCK> <TITLE> … --new-block NAME` starts a block the plan does not have and adds its first task in one
+  command. It is refused for a block the plan has, and a task that is refused leaves no block behind. `add` to a block
+  that is missing now says so with the flag to pass.
+
 ## 0.8.0
 
 - `view [--port N] [--open] [--html]` serves the plan as a page on this machine: each block's tasks as dots in waves
