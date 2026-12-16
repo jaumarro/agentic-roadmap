@@ -120,6 +120,35 @@ describe('the viewer script’s pointer', () => {
     expect(readLit(window, '*')).toEqual([]);
   });
 
+  it('keeps the open task’s chain lit, from the address it opens with', () => {
+    const window = open('#/plan/task/A.2');
+
+    expect(readLit(window, '.node')).toEqual(['A.1', 'A.2', 'A.3']);
+    expect(window.document.querySelector('svg')?.classList.contains('lighting')).toBe(true);
+  });
+
+  it('lights the task opened, and clears the chain when it is shut', () => {
+    const window = open();
+
+    window.location.hash = '#/plan/task/B.1';
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    expect(readLit(window, '.node')).toEqual(['B.1', 'B.2']);
+
+    window.location.hash = '#/plan';
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    expect(readLit(window, '*')).toEqual([]);
+  });
+
+  it('lights a hovered task over the open one, and gives the open one back on leaving', () => {
+    const window = open('#/plan/task/A.2');
+
+    fire(window, '[data-task="B.1"]', new window.MouseEvent('mouseover', { bubbles: true }));
+    expect(readLit(window, '.node')).toEqual(['B.1', 'B.2']);
+
+    fire(window, '[data-task="B.1"]', new window.MouseEvent('mouseout', { bubbles: true }));
+    expect(readLit(window, '.node')).toEqual(['A.1', 'A.2', 'A.3']);
+  });
+
   it('marks the graph as zoomable while Ctrl or Cmd is held', () => {
     const window = open();
     const canvas = window.document.querySelector('.canvas');
