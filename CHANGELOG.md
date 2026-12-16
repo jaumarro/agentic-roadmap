@@ -3,7 +3,7 @@
 Each version's changes, newest first. The version follows [semver](https://semver.org): while it is 0.x, a minor
 version may break the YAML, a command or its `--json` output, and a patch never does.
 
-## Unreleased
+## 0.9.2
 
 - `view` keeps the open task's chain lit in the graph, what it waits on and what waits on it, until the task is shut.
   Hovering another task lights that one's chain while the pointer stays on it.
