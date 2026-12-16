@@ -5,6 +5,9 @@ version may break the YAML, a command or its `--json` output, and a patch never 
 
 ## Unreleased
 
+- Breaking: `check`'s warnings, in its output and in `check --json`'s `warnings`, are reworded to say the limit each
+  passed, the `warnings.*` setting that holds it, and what to do: `SCH waits on TLG, CLN, IDN, AUD` now reads
+  `SCH waits on 4 blocks, over 3 (warnings.blocksWaitedOn): TLG, CLN, IDN, AUD; split it so each part waits on fewer`.
 - `view` marks each notice by how serious it is: a `check` error stays red with a warning sign, a `health` problem is
   amber, and a `check` warning is grey with an info sign. The header's count takes the mark of the most serious, so a
   plan with only warnings no longer shows a red alert.

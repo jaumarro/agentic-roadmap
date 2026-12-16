@@ -160,33 +160,50 @@ function readBlocksWaitedOn(block: Block, chapterOf: Map<string, number | null> 
   return [...new Set(needed)];
 }
 
+function warnOnSize(code: string, size: number, [min, max]: [number, number]): string[] {
+  const tasks = countTasks(size);
+  if (size > max) return [`${code} has ${tasks}, over ${max} (warnings.blockSize): split it into smaller blocks`];
+  if (size < min)
+    return [`${code} has ${tasks}, under ${min} (warnings.blockSize): add tasks, or merge it into another block`];
+  return [];
+}
+
+function warnOnWaits(code: string, waitedOn: string[], max: number): string[] {
+  if (waitedOn.length <= max) return [];
+  const listed = waitedOn.join(', ');
+  return [
+    `${code} waits on ${waitedOn.length} blocks, over ${max} (warnings.blocksWaitedOn): ${listed}; split it so each part waits on fewer`,
+  ];
+}
+
 /**
  * What makes a sound plan harder to work in parallel, without failing check: a block too small or too big, a long
- * chain of pending tasks inside a block, and a block waiting on many blocks of its chapter.
+ * chain of pending tasks inside a block, and a block waiting on many blocks of its chapter. Each says the limit it
+ * passed, the setting that holds it, and what to do.
  */
 export function warnRoadmap(roadmap: Roadmap): string[] {
-  const [min, max] = roadmap.warnings?.blockSize ?? BLOCK_SIZE;
+  const blockSize = roadmap.warnings?.blockSize ?? BLOCK_SIZE;
   const maxChain = roadmap.warnings?.chain ?? MAX_CHAIN;
   const maxWaitedOn = roadmap.warnings?.blocksWaitedOn ?? MAX_BLOCKS_WAITED_ON;
   const blocks = readBlocksOnce(roadmap);
   const chapterOf = readChapterOf(roadmap);
   const byId = new Map(blocks.flatMap((block) => block.tasks).map((task) => [task.id, task]));
   const chains = new Map<string, number>();
-  const perBlock = blocks.flatMap((block) => {
-    const size = block.tasks.length;
-    const waitedOn = readBlocksWaitedOn(block, chapterOf);
-    return [
-      ...(size < min || size > max
-        ? [`${block.code} has ${countTasks(size)}, outside ${min} to ${max} (warnings.blockSize)`]
-        : []),
-      ...(waitedOn.length > maxWaitedOn ? [`${block.code} waits on ${waitedOn.join(', ')}`] : []),
-    ];
-  });
+  const perBlock = blocks.flatMap((block) => [
+    ...warnOnSize(block.code, block.tasks.length, blockSize),
+    ...warnOnWaits(block.code, readBlocksWaitedOn(block, chapterOf), maxWaitedOn),
+  ]);
   const longChains = [...byId.keys()].flatMap((id) => {
     const chain = readChain(id, byId, chains);
-    return chain > maxChain ? [`${id} ends a chain of ${chain} pending tasks in its block`] : [];
+    return chain > maxChain
+      ? [
+          `${id} ends a chain of ${chain} pending tasks, over ${maxChain} (warnings.chain): one session works it at a time; drop the requirements it does not need`,
+        ]
+      : [];
   });
-  const doneFocus = listDoneFocus(roadmap).map((entry) => `the focus names ${entry}, which is done`);
+  const doneFocus = listDoneFocus(roadmap).map(
+    (entry) => `the focus names ${entry}, which is done: set it again with focus, or focus --clear`,
+  );
   return [...perBlock, ...longChains, ...doneFocus];
 }
 

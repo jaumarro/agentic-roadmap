@@ -76,7 +76,9 @@ describe('close', () => {
       'The focus still names GET.1, now done: set it again with focus, or focus --clear.\n',
     );
     expect(readRoadmap(root).focus).toEqual(['GET.1', 'GET']);
-    expect(capture(['check'], root).text).toContain('  the focus names GET.1, which is done\n');
+    expect(capture(['check'], root).text).toContain(
+      '  the focus names GET.1, which is done: set it again with focus, or focus --clear\n',
+    );
   });
 
   it('refuses on a fresh task branch with no commit of its own, rather than take an earlier task’s', () => {

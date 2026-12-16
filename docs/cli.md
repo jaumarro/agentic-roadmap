@@ -188,7 +188,9 @@ its own `waitsOn` array. A task already expanded on another path has `seenAbove:
 
 `check --json`: whether the plan is sound, each problem as data, and the warnings, which do not fail it. Each problem
 has a `kind`, as `unknown-requirement`, `cycle`, `missing-commit` or `stale-markdown`, and the ids it is about. It
-exits 1 when `sound` is false.
+exits 1 when `sound` is false. Each warning is a sentence that names its subject first, then the limit it passed and
+the `warnings.*` setting that holds it, then what to do, as
+`SCH waits on 4 blocks, over 3 (warnings.blocksWaitedOn): TLG, CLN, IDN, AUD; split it so each part waits on fewer`.
 
 ```json
 {

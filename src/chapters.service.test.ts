@@ -84,15 +84,27 @@ describe('warnings', () => {
     expect(capture(['check'], root)).toEqual({
       code: 0,
       text:
-        'The plan is sound.\nWarnings, which do not fail it:\n  NEW has 0 tasks, outside 1 to 25 (warnings.blockSize)\n' +
-        '  ONE.6 ends a chain of 6 pending tasks in its block\n',
+        'The plan is sound.\nWarnings, which do not fail it:\n' +
+        '  NEW has 0 tasks, under 1 (warnings.blockSize): add tasks, or merge it into another block\n' +
+        '  ONE.6 ends a chain of 6 pending tasks, over 5 (warnings.chain): one session works it at a time; drop the ' +
+        'requirements it does not need\n',
     });
   });
 
   it('warns on a small block when roadmap.yaml asks for bigger ones', () => {
     const root = plan('blocks: [ONE]\nwarnings:\n  blockSize: [5, 25]\n', { ONE: [task('ONE.1')] });
 
-    expect(capture(['check'], root).text).toContain('  ONE has 1 task, outside 5 to 25 (warnings.blockSize)\n');
+    expect(capture(['check'], root).text).toContain('  ONE has 1 task, under 5 (warnings.blockSize): add tasks');
+  });
+
+  it('warns on a block over the size roadmap.yaml allows, saying to split it', () => {
+    const root = plan('blocks: [ONE]\nwarnings:\n  blockSize: [1, 2]\n', {
+      ONE: [task('ONE.1'), task('ONE.2'), task('ONE.3')],
+    });
+
+    expect(capture(['check'], root).text).toContain(
+      '  ONE has 3 tasks, over 2 (warnings.blockSize): split it into smaller blocks\n',
+    );
   });
 
   it('warns on a block waiting on more blocks than the config allows', () => {
@@ -102,6 +114,8 @@ describe('warnings', () => {
       CCC: [task('CCC.1', ['AAA.1', 'BBB.1'])],
     });
 
-    expect(capture(['check'], root).text).toContain('  CCC waits on AAA, BBB\n');
+    expect(capture(['check'], root).text).toContain(
+      '  CCC waits on 2 blocks, over 1 (warnings.blocksWaitedOn): AAA, BBB; split it so each part waits on fewer\n',
+    );
   });
 });

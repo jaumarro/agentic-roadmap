@@ -65,7 +65,10 @@ describe('warnRoadmap', () => {
       ],
     };
 
-    expect(warnRoadmap(plan)).toEqual(['the focus names ABC.1, which is done', 'the focus names DON, which is done']);
+    expect(warnRoadmap(plan)).toEqual([
+      'the focus names ABC.1, which is done: set it again with focus, or focus --clear',
+      'the focus names DON, which is done: set it again with focus, or focus --clear',
+    ]);
   });
 });
 
