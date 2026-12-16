@@ -3,7 +3,7 @@
 Each version's changes, newest first. The version follows [semver](https://semver.org): while it is 0.x, a minor
 version may break the YAML, a command or its `--json` output, and a patch never does.
 
-## Unreleased
+## 0.9.1
 
 - `check`'s warnings, in its output and in `check --json`'s `warnings`, are reworded to say the limit each passed, the
   `warnings.*` setting that holds it, and what to do: `SCH waits on TLG, CLN, IDN, AUD` now reads
