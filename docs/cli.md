@@ -191,6 +191,7 @@ has a `kind`, as `unknown-requirement`, `cycle`, `missing-commit` or `stale-mark
 exits 1 when `sound` is false. Each warning is a sentence that names its subject first, then the limit it passed and
 the `warnings.*` setting that holds it, then what to do, as
 `SCH waits on 4 blocks, over 3 (warnings.blocksWaitedOn): TLG, CLN, IDN, AUD; split it so each part waits on fewer`.
+A warning is for reading, not matching: its wording may change in a patch, where a problem's fields do not.
 
 ```json
 {
