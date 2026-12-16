@@ -93,7 +93,6 @@ function runPointer(viewer: Viewer): void {
     const svg = node.closest('svg');
     const id = node.getAttribute('data-task');
     if (svg === null || id === null) return;
-    clearChain();
     const edges = viewer.all<SVGPathElement>('.edge', svg);
     const hop = viewer.readMs('--hop');
     const walk = (start: string, forward: boolean): void => {
@@ -127,15 +126,26 @@ function runPointer(viewer: Viewer): void {
     walk(id, false);
     svg.classList.add('lighting');
   };
+  const lightOnly = (node: Element): void => {
+    clearChain();
+    lightChain(node);
+  };
+  // With no task under the pointer or the focus, the open task's chain stays lit.
+  const restChain = (): void => {
+    clearChain();
+    const id = viewer.readRoute().task;
+    if (id === null) return;
+    for (const node of viewer.all(`.node[data-task="${CSS.escape(id)}"]`)) lightChain(node);
+  };
 
   const settle = (): void => {
     hideTip();
-    clearChain();
+    restChain();
   };
   document.addEventListener('mouseover', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const node = target?.closest('.node');
-    if (node !== null && node !== undefined) lightChain(node);
+    if (node !== null && node !== undefined) lightOnly(node);
     const tipped = readTipTarget(target);
     if (tipped !== null) showTip(tipped, false);
   });
@@ -143,7 +153,7 @@ function runPointer(viewer: Viewer): void {
     const from = event.target instanceof Element ? event.target : null;
     const to = event.relatedTarget instanceof Element ? event.relatedTarget : null;
     const node = from?.closest('.node');
-    if (node !== null && node !== undefined && to?.closest('.node') !== node) clearChain();
+    if (node !== null && node !== undefined && to?.closest('.node') !== node) restChain();
     const tipped = readTipTarget(from);
     if (tipped !== null && readTipTarget(to) !== tipped) hideTip();
   });
@@ -151,13 +161,14 @@ function runPointer(viewer: Viewer): void {
     const target = event.target instanceof Element ? event.target : null;
     const tipped = target?.matches('.node, .bc, [data-tip-text]') === true ? target : null;
     if (tipped !== null) showTip(tipped, true);
-    if (target?.matches('.node') === true) lightChain(target);
+    if (target?.matches('.node') === true) lightOnly(target);
   });
   document.addEventListener('focusout', settle);
   document.addEventListener('scroll', hideTip, true);
   document.addEventListener('click', hideTip);
   addEventListener('hashchange', settle);
   document.addEventListener('roadmap:swap', settle);
+  restChain();
   // In the capture phase, so an Escape that shuts a tooltip stops there and does not also shut the task.
   document.addEventListener(
     'keydown',
