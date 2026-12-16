@@ -1,10 +1,27 @@
 import type { Estimates } from './health.estimates.service.ts';
 import { describeEstimates, readRatio } from './health.view.ts';
 import type { ViewHealth, ViewNotice } from './view.health.service.ts';
-import { renderIcon } from './view.icons.view.ts';
+import { renderIcon, type Icon } from './view.icons.view.ts';
 import { escape } from './view.markup.view.ts';
 
-const KINDS = { error: 'Check', problem: 'Health', warning: 'Check' };
+type NoticeKind = ViewNotice['kind'];
+
+/**
+ * How each kind of notice is marked. Only an error fails check, so only it is drawn as one: a problem is advice from
+ * health, and a warning a note from check.
+ */
+const KINDS: Record<NoticeKind, { label: string; icon: Icon }> = {
+  error: { label: 'Error', icon: 'risk' },
+  problem: { label: 'Health', icon: 'alert' },
+  warning: { label: 'Check', icon: 'info' },
+};
+
+const SEVERITY: NoticeKind[] = ['error', 'problem', 'warning'];
+
+/** The most serious kind among `notices`, which the header's mark takes; a warning when there is none. */
+function readWorstKind(notices: ViewNotice[]): NoticeKind {
+  return SEVERITY.find((kind) => notices.some((notice) => notice.kind === kind)) ?? 'warning';
+}
 
 function countNotices(count: number): string {
   const noun = count === 1 ? 'notice' : 'notices';
@@ -21,7 +38,8 @@ function renderLead(notice: ViewNotice): string {
 }
 
 function renderCallout(notice: ViewNotice, lead: string): string {
-  return `<div class="callout is-${notice.kind}" role="note">${renderIcon('risk', 15)}<span class="ck">${KINDS[notice.kind]}</span><span class="ct">${escape(notice.text)}</span>${lead}</div>`;
+  const { label, icon } = KINDS[notice.kind];
+  return `<div class="callout is-${notice.kind}" role="note">${renderIcon(icon, 15)}<span class="ck">${label}</span><span class="ct">${escape(notice.text)}</span>${lead}</div>`;
 }
 
 /** The notices as callouts with nowhere to lead: for a block's page or a task's panel, which they are already on. */
@@ -29,11 +47,15 @@ export function renderCallouts(notices: ViewNotice[]): string {
   return notices.map((notice) => renderCallout(notice, '')).join('');
 }
 
-/** The header's mark of how many notices the plan has, leading to the Health page; hidden when it has none. */
+/**
+ * The header's mark of how many notices the plan has, leading to the Health page, marked as its most serious one;
+ * hidden when it has none.
+ */
 export function renderAlerts(health: ViewHealth): string {
   const count = health.notices.length;
   const hidden = count === 0 ? ' hidden' : '';
-  return `<a class="alerts" href="#/health" aria-label="${countNotices(count)}, on the Health page" data-tip-text="What health and check say of the plan."${hidden}>${renderIcon('risk', 13)}${count}</a>`;
+  const worst = readWorstKind(health.notices);
+  return `<a class="alerts is-${worst}" href="#/health" aria-label="${countNotices(count)}, on the Health page" data-tip-text="What health and check say of the plan."${hidden}>${renderIcon(KINDS[worst].icon, 13)}${count}</a>`;
 }
 
 function renderFigure(label: string, value: string, note: string): string {

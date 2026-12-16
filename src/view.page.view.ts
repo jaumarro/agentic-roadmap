@@ -246,7 +246,7 @@ export function renderProblemPage(problems: string[], meta: PageMeta): string {
   const count = countProblems(problems.length);
   return `<!doctype html>
 <html lang="en" data-live="${meta.live}" data-broken="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(meta.name)} · roadmap</title><link rel="icon" href="${FAVICON}"><style>${VIEW_STYLE}</style></head>
-<body><div id="app"><header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${live}<a class="alerts" href="#/plan" aria-label="${count}">${renderIcon('risk', 13)}${problems.length}</a></header>
+<body><div id="app"><header class="top"><a class="brand" href="#/plan">${LOGO}<span><i>agentic-</i>roadmap</span></a><span class="crumb">${escape(meta.name)}</span>${live}<a class="alerts is-error" href="#/plan" aria-label="${count}">${renderIcon('risk', 13)}${problems.length}</a></header>
 <div class="body"><main id="main" tabindex="-1"><section class="page" data-route="plan"><div class="hd"><div><div class="eyebrow">Roadmap</div><h1>The plan has ${count}</h1></div></div>
 <p class="calm">check refuses it, so nothing is drawn. Fix what follows and this page follows the plan.</p>
 <div class="sec">${renderCallouts(notices)}</div></section></main></div>

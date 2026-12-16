@@ -7,6 +7,7 @@ const HOSTILE = '<img src=x onerror=alert(1)>';
 const ON_TASK: ViewNotice = { kind: 'problem', text: 'GET.2 is too big', task: 'GET.2', block: 'GET' };
 const ON_BLOCK: ViewNotice = { kind: 'warning', text: `the focus names ${HOSTILE}`, task: null, block: 'GET' };
 const ON_PLAN: ViewNotice = { kind: 'problem', text: 'The plan is a queue', task: null, block: null };
+const BROKEN: ViewNotice = { kind: 'error', text: 'a cycle: GET.1 → GET.1', task: null, block: null };
 
 const NONE: Estimates = { tasks: 0, estimated: 0, added: 0, ratio: null, blocks: [] };
 const SOME: Estimates = {
@@ -85,6 +86,14 @@ describe('renderAlerts', () => {
     expect(renderAlerts(health([ON_TASK]))).toContain('aria-label="1 notice, on the Health page"');
     expect(renderAlerts(health([]))).toContain(' hidden>');
   });
+
+  it.each([
+    ['an error', [ON_BLOCK, ON_TASK, BROKEN], 'is-error'],
+    ['a health problem', [ON_BLOCK, ON_TASK], 'is-problem'],
+    ['only check warnings', [ON_BLOCK], 'is-warning'],
+  ])('is marked by its most serious notice: %s', (_, notices, kind) => {
+    expect(renderAlerts(health(notices))).toContain(`<a class="alerts ${kind}"`);
+  });
 });
 
 describe('renderCallouts', () => {
@@ -95,5 +104,14 @@ describe('renderCallouts', () => {
     expect(callouts).toContain('<div class="callout is-problem" role="note">');
     expect(callouts).toContain('<span class="ck">Check</span>');
     expect(callouts).not.toContain('class="lead"');
+  });
+
+  it('draws only an error with the warning sign: health advice and check notes get calmer icons', () => {
+    const [, problem, warning, error] = renderCallouts([ON_TASK, ON_BLOCK, BROKEN]).split('<div class="callout');
+
+    expect(error).toContain('<span class="ck">Error</span>');
+    expect(error).toContain('<path d="M12 9v4"/>');
+    expect(problem).toContain('<path d="M12 8v4"/>');
+    expect(warning).toContain('<path d="M12 16v-4"/>');
   });
 });

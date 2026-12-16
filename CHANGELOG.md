@@ -3,6 +3,12 @@
 Each version's changes, newest first. The version follows [semver](https://semver.org): while it is 0.x, a minor
 version may break the YAML, a command or its `--json` output, and a patch never does.
 
+## Unreleased
+
+- `view` marks each notice by how serious it is: a `check` error stays red with a warning sign, a `health` problem is
+  amber, and a `check` warning is grey with an info sign. The header's count takes the mark of the most serious, so a
+  plan with only warnings no longer shows a red alert.
+
 ## 0.9.0
 
 - `add <BLOCK> <TITLE> … --new-block NAME` starts a block the plan does not have and adds its first task in one

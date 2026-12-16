@@ -178,7 +178,7 @@ describe('renderPage', () => {
     const readPart = (start: string, end: string): string => html.split(start)[1]?.split(end)[0] ?? '';
 
     expect(html).toContain('<a class="blk" href="#/health" data-nav="health">');
-    expect(html).toMatch(/<a class="alerts" href="#\/health" aria-label="\d+ notices?, on the Health page"/);
+    expect(html).toMatch(/<a class="alerts is-problem" href="#\/health" aria-label="\d+ notices?, on the Health page"/);
     expect(readPart('data-route="health">', '</section>')).toContain(callout);
     expect(readPart('data-route="block/GET">', '</section>')).toContain(callout);
     expect(readPart('<template id="panel:GET.1">', '</template>')).toContain(callout);
@@ -256,7 +256,7 @@ describe('renderProblemPage', () => {
     expect(broken).toContain('data-broken="true"');
     expect(broken).toContain('<div id="templates" hidden></div>');
     expect(broken).toContain('<script type="application/json" id="index">[]</script>');
-    expect(broken).toMatch(/<a class="alerts" href="#\/plan" aria-label="2 problems">.*2<\/a>/);
+    expect(broken).toMatch(/<a class="alerts is-error" href="#\/plan" aria-label="2 problems">.*2<\/a>/);
     expect(broken).toContain('<script nonce="n0nce">');
   });
 });

@@ -84,7 +84,8 @@ plan until it is sound, while `--html` fails as the other commands do.
 
 Its Health page gives the figures `health` prints, with the estimates against the work over the plan and by block, and
 says so when no closed task tells: outside a repo, or with none closed that has a size in lines and a commit this clone
-holds.
+holds. Its notices are marked by how serious they are: only an error `check` refuses the plan for is red, a problem
+`health` finds is amber, and a warning `check` gives is grey. The count in the header takes the mark of the most serious.
 
 `next` and `free` are queries, not reservations. They omit tasks with known matching branches and unfocused parallel
 tracks. Read [collaboration](workflow.md#setup-and-collaboration) before using them across sessions or clones.
