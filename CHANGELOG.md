@@ -3,6 +3,11 @@
 Each version's changes, newest first. The version follows [semver](https://semver.org): while it is 0.x, a minor
 version may break the YAML, a command or its `--json` output, and a patch never does.
 
+## Unreleased
+
+- `view` keeps the open task's chain lit in the graph, what it waits on and what waits on it, until the task is shut.
+  Hovering another task lights that one's chain while the pointer stays on it.
+
 ## 0.9.1
 
 - `check`'s warnings, in its output and in `check --json`'s `warnings`, are reworded to say the limit each passed, the

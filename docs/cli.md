@@ -82,6 +82,9 @@ name the loopback host, and its policy lets the page run no script but its own. 
 page carries no such policy. A plan `check` refuses is not drawn: the served page lists what check says and follows the
 plan until it is sound, while `--html` fails as the other commands do.
 
+In a graph, the task under the pointer or the focus lights what it waits on and what waits on it. The open task keeps
+its chain lit until it is shut.
+
 Its Health page gives the figures `health` prints, with the estimates against the work over the plan and by block, and
 says so when no closed task tells: outside a repo, or with none closed that has a size in lines and a commit this clone
 holds. Its notices are marked by how serious they are: only an error `check` refuses the plan for is red, a problem
